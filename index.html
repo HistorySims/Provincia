@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Provincia: Cross-Platform</title>
+<style>
+  :root{
+    --bg:#0b0b0c; --panel:#151518; --border:#3b3b41; --text:#e7e7ea; --muted:#a0a0aa;
+    --green:#34d399; --amber:#fbbf24; --blue:#60a5fa; --red:#f87171; --purple:#a78bfa;
+    --hudH: 50px;
+    --controlsH: 220px;
+    --controlsCollapsedH: 50px;
+    --radius: 12px;
+    --controlsNow: var(--controlsH);
+    --statsNow: 60px;
+    --maxUIWidth: 600px; /* Desktop constraint */
+  }
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,sans-serif;height:100%;
+    overflow:hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hud{
+    position:fixed; top:0; left:0; right: 0; z-index:30;
+    height:var(--hudH);
+    display:flex; justify-content:center;
+    background:linear-gradient(to bottom, rgba(18,18,20,0.98), rgba(18,18,20,0.9));
+    border-bottom:1px solid var(--border);
+    padding-top: env(safe-area-inset-top);
+  }
+  .hud-content {
+    width: 100%; max-width: var(--maxUIWidth);
+    display:flex; justify-content:space-between; align-items:center;
+    padding:0 12px;
+  }
+  .hud-left{display:flex;gap:10px;align-items:center;min-width:0}
+  .title{
+    font-weight:900; letter-spacing:1px; font-size:14px;
+    padding:4px 8px; border:1px solid rgba(255,255,255,0.12);
+    border-radius:6px; background:rgba(255,255,255,0.04);
+    white-space:nowrap;
+  }
+  .badge{
+    font-size:11px; font-weight:800;
+    padding:4px 8px; border-radius:99px;
+    border:1px solid rgba(255,255,255,0.12);
+    background:rgba(0,0,0,0.25);
+    white-space:nowrap;
+  }
+  .hud-right{display:flex; gap:10px; align-items:center; justify-content:flex-end;}
+  .roundchip{
+    font-size:12px;
+    padding:4px 8px; border-radius:99px;
+    border:1px solid rgba(255,255,255,0.12);
+    background:rgba(255,255,255,0.04);
+    white-space:nowrap;
+  }
+  .stats-container {
+    position:fixed; top:calc(var(--hudH) + env(safe-area-inset-top)); left:0; width:100%;
+    z-index:25;
+    display: flex; justify-content: center;
+    background:rgba(0,0,0,0.65);
+    backdrop-filter: blur(8px);
+    border-bottom:1px solid rgba(255,255,255,0.10);
+  }
+  .stats{
+    width: 100%; max-width: var(--maxUIWidth);
+    padding:6px 12px;
+    display:flex; gap:6px; overflow-x:auto;
+    scrollbar-width: none;
+  }
+  .stats::-webkit-scrollbar { display: none; }
+  .chip{
+    flex:0 0 auto;
+    min-width:108px;
+    padding:6px 8px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,0.12);
+    background:rgba(255,255,255,0.05);
+    display:flex; align-items:center; gap:6px;
+  }
+  .chip .ico{font-size:14px; width:16px; text-align:center}
+  .chip .meta{display:flex; flex-direction:column; line-height:1}
+  .chip .l{font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px}
+  .chip .v{font-size:13px; font-weight:900; color:var(--text)}
+  .chip.good{border-color: rgba(52,211,153,0.35)}
+  .chip.warn{border-color: rgba(251,191,36,0.35)}
+  .chip.bad{border-color: rgba(248,113,113,0.35)}
+  .stage{
+    position:fixed;
+    left:0; right:0;
+    top:0;
+    bottom:0;
+    z-index:1;
+    background:#111;
+  }
+  canvas{
+    width:100%; height:100%;
+    display:block;
+    image-rendering:pixelated;
+    cursor:pointer;
+    touch-action:none;
+  }
+  .map-ui{
+    position:fixed;
+    z-index:22;
+    right:12px;
+    bottom: calc(var(--controlsNow) + env(safe-area-inset-bottom) + 12px);
+    display:flex; flex-direction:column; gap:8px;
+    transition: bottom 0.2s ease;
+  }
+  @media (min-width: 600px) {
+    .map-ui {
+      right: calc(50% - var(--maxUIWidth)/2 + 12px);
+    }
+  }
+  .mini-btn{
+    width:48px; height:48px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.25);
+    background:rgba(0,0,0,0.6);
+    color:var(--text);
+    font-size:20px;
+    cursor:pointer;
+    display:grid; place-items:center;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .mini-btn:active{background:rgba(255,255,255,0.2)}
+  /* Joystick */
+  .joy{
+    position:fixed;
+    z-index:23;
+    left:12px;
+    bottom: calc(var(--controlsNow) + env(safe-area-inset-bottom) + 12px);
+    width:120px; height:120px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.22);
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+    touch-action:none;
+  }
+  @media (min-width: 600px) {
+    .joy {
+      /* On desktop, we can hide joy if keyboard is preferred, but let's keep it 
+         aligned to the UI constraints for consistency */
+      left: calc(50% - var(--maxUIWidth)/2 + 12px);
+    }
+  }
+  .joy::after{
+    content:"";
+    position:absolute; inset:18px;
+    border-radius:50%;
+    border:1px dashed rgba(255,255,255,0.16);
+  }
+  .joy-knob{
+    position:absolute;
+    left:50%; top:50%;
+    width:56px; height:56px;
+    margin-left:-28px; margin-top:-28px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.30);
+    background: rgba(255,255,255,0.10);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    transform: translate(0,0);
+    pointer-events:none;
+  }
+  .joy-label{
+    position:absolute;
+    bottom:6px; left:0; right:0;
+    text-align:center;
+    font-size:10px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing:0.4px;
+    pointer-events:none;
+  }
+  .controls-wrapper {
+    position:fixed;
+    left:0; right:0; bottom:0;
+    z-index:40;
+    display: flex; justify-content: center;
+    pointer-events: none; /* Let clicks pass through the sides */
+  }
+  .controls{
+    width: 100%; max-width: var(--maxUIWidth);
+    pointer-events: auto;
+    background:rgba(21,21,24,0.96);
+    backdrop-filter: blur(10px);
+    border-top:1px solid rgba(255,255,255,0.15);
+    padding:8px 12px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    height:var(--controlsH);
+    transition: height 0.2s ease;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+  }
+  /* On desktop, round the top corners of the panel for style */
+  @media (min-width: 600px) {
+    .controls {
+      border-radius: 12px 12px 0 0;
+      border-left: 1px solid rgba(255,255,255,0.15);
+      border-right: 1px solid rgba(255,255,255,0.15);
+    }
+  }
+
+  .controls.collapsed{ height: var(--controlsCollapsedH); }
+  .controls.collapsed .controls-body{ display:none; }
+  .controls-top{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px;
+    margin-bottom:8px;
+    flex:0 0 auto;
+    height: 34px;
+  }
+  .panel-title{display:flex; flex-direction:column; gap:0px; min-width:0;}
+  .panel-title .sel{
+    font-size:13px; font-weight:900; color:var(--amber);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .toggle{
+    border:1px solid rgba(255,255,255,0.16);
+    background:rgba(255,255,255,0.06);
+    color:var(--text);
+    border-radius:8px;
+    padding:6px 10px;
+    font-size: 11px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .controls-body{
+    flex:1;
+    min-height:0;
+    display:grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap:8px;
+    overflow:hidden;
+  }
+  .col{
+    display:flex; flex-direction:column; gap:6px;
+    min-height:0;
+    border-radius: var(--radius);
+    padding:0;
+    overflow:hidden;
+  }
+  .btn-scroll{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right:2px;
+  }
+  .btn-grid{
+    display:grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap:6px;
+    padding-bottom: 20px;
+  }
+  button.big{
+    border-radius:10px;
+    padding:8px 6px;
+    font-size:11px;
+    font-weight:900;
+    border:1px solid rgba(255,255,255,0.14);
+    background:rgba(255,255,255,0.08);
+    color:var(--text);
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    min-height:50px;
+    text-align: left;
+    position: relative;
+  }
+  button.big .keyhint {
+    position:absolute; top:4px; right:6px;
+    font-size:9px; color:var(--muted); opacity:0.6;
+    border:1px solid rgba(255,255,255,0.2);
+    padding:0 3px; border-radius:4px;
+  }
+  button.big .top{display:flex; align-items:center; gap:4px}
+  button.big .ico{font-size:16px}
+  button.big .name{font-size:11px; font-weight:900; line-height: 1.1;}
+  button.big .sub{font-size:10px; color:rgba(255,255,255,0.6); margin-top:2px}
+  button.big:active{background:rgba(255,255,255,0.2)}
+  button.big.active{
+    background: rgba(251,191,36,0.15);
+    border-color: var(--amber);
+    box-shadow: inset 0 0 0 1px var(--amber);
+  }
+  #bImport.big{border-color: rgba(96,165,250,0.5)}
+  #bImport.big .name{color: var(--blue)}
+  .actions{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:6px;
+  }
+  .actions .row2{ grid-column: 1 / -1; }
+  .act{
+    border-radius:10px;
+    padding:10px 4px;
+    font-size:12px;
+    font-weight:900;
+    border:1px solid rgba(255,255,255,0.16);
+    background:rgba(255,255,255,0.06);
+    color:var(--text);
+    cursor:pointer;
+    transition: transform 0.05s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .act:active{ transform:scale(0.98); }
+  .act.pay{border-color: rgba(52,211,153,0.35); }
+  .act.refuse{border-color: rgba(248,113,113,0.35); }
+  .act.next{
+    background: var(--amber);
+    color:#111;
+    border:none;
+    font-weight:1000;
+    padding:12px 10px;
+    font-size: 13px;
+  }
+  .act.selected-pay{
+    background: rgba(52,211,153,0.18);
+    border-color: rgba(52,211,153,0.85);
+    color: var(--green);
+    box-shadow: inset 0 0 0 1px rgba(52,211,153,0.55);
+  }
+  .act.selected-refuse{
+    background: rgba(248,113,113,0.18);
+    border-color: rgba(248,113,113,0.85);
+    color: var(--red);
+    box-shadow: inset 0 0 0 1px rgba(248,113,113,0.55);
+  }
+  .log-area{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    padding:6px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,0.10);
+    background:rgba(0,0,0,0.3);
+    font-family: monospace;
+    font-size:10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .log-line{margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.06); line-height:1.2}
+  .log-line.bad{color:var(--red)}
+  .log-line.good{color:var(--green)}
+  .log-line.warn{color:var(--amber)}
+  .log-line.blue{color:var(--blue)}
+  #overlay{
+    position:fixed; inset:0;
+    background:rgba(11,11,12,0.95);
+    display:flex; align-items:center; justify-content:center;
+    z-index:999;
+    padding:20px;
+  }
+  .intro{
+    text-align:center;max-width:400px;width:100%;
+    background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;
+    box-shadow:0 14px 50px rgba(0,0,0,0.7);
+  }
+  .intro h1{margin:0 0 10px 0;font-size:24px;color:var(--amber); letter-spacing:1px}
+  .intro p{font-size:13px;line-height:1.5;color:#cfcfd6;margin:0 0 12px 0; text-align:left}
+  .big-btn{
+    width:100%;
+    font-size:16px;
+    padding:14px 18px;
+    background:var(--blue);
+    border:none;
+    color:#000;
+    border-radius:14px;
+    font-weight:900;
+    cursor:pointer;
+    margin-top:10px;
+  }
+  .pop{
+    position:fixed; pointer-events:none; z-index:100;
+    font-size:18px; font-weight:1000; color:#fff;
+    text-shadow:0 2px 4px rgba(0,0,0,0.9);
+    opacity:0; transition:opacity 0.3s;
+    background: rgba(0,0,0,0.6);
+    padding: 8px 16px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .floatnum{
+    position:fixed;
+    z-index:200;
+    pointer-events:none;
+    font-weight:1000;
+    font-size:14px;
+    text-shadow:0 2px 6px rgba(0,0,0,0.85);
+    opacity:0;
+    transform: translate(-50%, 0);
+    will-change: transform, opacity;
+  }
+  .floatnum.good{ color: var(--green); }
+  .floatnum.bad{ color: var(--red); }
+  .floatnum.warn{ color: var(--amber); }
+  @media (max-width: 600px){
+    :root{ --controlsH: 240px; }
+    .controls-body{ grid-template-columns: 1fr; gap: 12px;}
+    .btn-grid{ grid-template-columns: repeat(3, 1fr); }
+    .keyhint { display: none; } /* Hide shortcuts on mobile */
+  }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="intro">
+    <h1>Provincia</h1>
+    <p><b>Mobile & Desktop Edition</b></p>
+    <p>Export <b>Garum</b> early. Trade collapses. Farms become life.</p>
+    <p>Pay taxes to keep Roman help… for a while.</p>
+    <p style="font-size:11px; color:var(--muted)">Controls: Tap/Mouse to build. Joystick or WASD/Arrows to move.</p>
+    <button class="big-btn" id="btnStart">START GOVERNORSHIP</button>
+  </div>
+</div>
+<div class="hud">
+  <div class="hud-content">
+    <div class="hud-left">
+      <div class="title">PROVINCIA</div>
+      <div id="phaseBadge" class="badge" style="color:var(--amber)">BUILD</div>
+    </div>
+    <div class="hud-right">
+      <div class="roundchip">Generation <b id="uiRound" style="font-size:14px;color:#fff">1</b></div>
+    </div>
+  </div>
+</div>
+<div class="stats-container">
+  <div class="stats" aria-label="Stats">
+    <div class="chip" id="chipFood"><div class="ico">🍞</div><div class="meta"><div class="l">Food</div><div class="v" id="uiFood">0</div></div></div>
+    <div class="chip" id="chipGold"><div class="ico">🪙</div><div class="meta"><div class="l">Gold</div><div class="v" id="uiGold">0</div></div></div>
+    <div class="chip" id="chipGarum"><div class="ico">🏺</div><div class="meta"><div class="l">Garum Prices</div><div class="v" id="uiGarum">0</div></div></div>
+    <div class="chip good" id="chipHealth"><div class="ico">🛳️</div><div class="meta"><div class="l">Trade</div><div class="v" id="uiHealth">100%</div></div></div>
+    <div class="chip" id="chipTax"><div class="ico">🏛️</div><div class="meta"><div class="l">Tax</div><div class="v" id="uiTax">-</div></div></div>
+  </div>
+</div>
+<div class="stage">
+  <canvas id="cv"></canvas>
+</div>
+<div class="joy" id="joy">
+  <div class="joy-knob" id="joyKnob"></div>
+  <div class="joy-label">MOVE</div>
+</div>
+<div class="map-ui">
+  <button class="mini-btn" id="btnZoomIn" title="Zoom in">＋</button>
+  <button class="mini-btn" id="btnZoomOut" title="Zoom out">−</button>
+  <button class="mini-btn" id="btnRecenter" title="Recenter">◎</button>
+</div>
+<div class="controls-wrapper">
+  <div class="controls" id="controls">
+    <div class="controls-top">
+      <div class="panel-title"><div class="sel" id="selText">BUILD: GARUM VATS</div></div>
+      <button class="toggle" id="btnToggle">Hide ▾</button>
+    </div>
+    <div class="controls-body">
+      <div class="col">
+        <div class="btn-scroll">
+          <div class="btn-grid">
+            <button id="bImport" class="big" onclick="importGrain()">
+              <div class="top"><span class="ico">🚢</span><span class="name">Grain</span></div>
+              <div class="sub" id="subImport">10g → 25 Fd</div>
+            </button>
+            <button id="bSellFood" class="big" onclick="sellFood()">
+              <div class="top"><span class="ico">🧺</span><span class="name">Sell Food</span></div>
+              <div class="sub" id="subSell">10 Fd → 4g</div>
+            </button>
+            <button id="bGarum" class="big" onclick="setSel('garum')">
+              <span class="keyhint">1</span>
+              <div class="top"><span class="ico">🏺</span><span class="name">Garum Vats</span></div>
+              <div class="sub">Cost: 30g</div>
+            </button>
+            <button id="bFarm" class="big" onclick="setSel('farm')">
+              <span class="keyhint">2</span>
+              <div class="top"><span class="ico">🌾</span><span class="name">Farm</span></div>
+              <div class="sub">Cost: 20g</div>
+            </button>
+            <button id="bSoldSoldier" class="big" onclick="setSel('soldier')">
+              <span class="keyhint">3</span>
+              <div class="top"><span class="ico">⚔️</span><span class="name">Unit</span></div>
+              <div class="sub" id="subUnit">25g (or 30 Fd)</div>
+            </button>
+            <button id="bWall" class="big" onclick="setSel('wall')">
+              <span class="keyhint">4</span>
+              <div class="top"><span class="ico">🧱</span><span class="name">Wall</span></div>
+              <div class="sub" id="subWall">8g (or 10 Fd)</div>
+            </button>
+            <button id="bClear" class="big" onclick="setSel('clear')" style="border-color: rgba(248,113,113,0.35)">
+              <span class="keyhint">Esc</span>
+              <div class="top"><span class="ico">❌</span><span class="name">Clear</span></div>
+              <div class="sub">Remove</div>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="log-area" id="logBox"></div>
+        <div class="actions">
+          <button id="btnPay" class="act pay" onclick="chooseTax('pay')">Pay Tax</button>
+          <button id="btnRefuse" class="act refuse" onclick="chooseTax('refuse')">Refuse</button>
+          <button id="btnNext" class="act next row2" onclick="nextPhase()">START WAVE (Spc)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="pop" class="pop"></div>
+<script>
+(() => {
+  const CANVAS = document.getElementById('cv');
+  const CTX = CANVAS.getContext('2d');
+  const GRID_SIZE = 20;
+  const TILE_SIZE = 32;
+  const WORLD_W = GRID_SIZE * TILE_SIZE;
+  const WORLD_H = GRID_SIZE * TILE_SIZE;
+  let cam = { x: WORLD_W/2, y: WORLD_H/2, scale: 1.6 };
+  let gameActive = false;
+  let round = 1;
+  let phase = 'build';
+  let gold = 120;
+  let food = 60;
+  let taxChoice = null; // 'pay' | 'refuse'
+  let prevTax = 'pay';
+  let grid = [];
+  // Player starts near the fort so the fort can occupy center safely
+  let player = {gx:9, gy:10, hp:5, isPlayer:true};
+  let soldiers = [];
+  let enemies = [];
+  let buildMode = 'garum';
+  const PRICES_G = { farm:20, garum:30, wall:8, soldier:25 };
+  const PRICES_F = { wall:10, soldier:30 };
+  const PROD = { farm:14 };
+  const IMPORT_YIELD = 25;
+  const UPKEEP_FOOD = 3;
+  const UNIT_HP = 3;
+  const DMG = 1;
+  const TICK_MS = 520;
+  const MAX_WAVE_TICKS = 160;
+  const MOVE_MS = 120;
+  let waveInt = null;
+  let moveInt = null;
+  // Fort
+  const FORT = { gx:10, gy:10, range: 7, cd: 0, cdTicks: 2, dmg: 1 };
+  let arrows = []; // simple visual lines {x1,y1,x2,y2,ttl}
+  
+  // KEYBOARD STATE
+  const keys = { w:false, a:false, s:false, d:false };
+
+  const UI = {
+    food: document.getElementById('uiFood'),
+    gold: document.getElementById('uiGold'),
+    garum: document.getElementById('uiGarum'),
+    health: document.getElementById('uiHealth'),
+    tax: document.getElementById('uiTax'),
+    round: document.getElementById('uiRound'),
+    log: document.getElementById('logBox'),
+    pop: document.getElementById('pop'),
+    badge: document.getElementById('phaseBadge'),
+    selText: document.getElementById('selText'),
+    chipHealth: document.getElementById('chipHealth'),
+    btnToggle: document.getElementById('btnToggle'),
+    controls: document.getElementById('controls'),
+    btnPay: document.getElementById('btnPay'),
+    btnRefuse: document.getElementById('btnRefuse'),
+    joy: document.getElementById('joy'),
+    joyKnob: document.getElementById('joyKnob'),
+    sub: {
+      import: document.getElementById('subImport'),
+      sell: document.getElementById('subSell'),
+      unit: document.getElementById('subUnit'),
+      wall: document.getElementById('subWall'),
+    }
+  };
+  function syncLayoutVars(){
+    const controlsH = UI.controls ? UI.controls.getBoundingClientRect().height : 220;
+    document.documentElement.style.setProperty('--controlsNow', controlsH + 'px');
+  }
+  function resize(){
+    const stage = document.querySelector('.stage');
+    CANVAS.width = stage.clientWidth;
+    CANVAS.height = stage.clientHeight;
+    CTX.imageSmoothingEnabled = false;
+    syncLayoutVars();
+  }
+  function floatAtEl(el, text, kind="good"){
+    if(!el) return;
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width/2;
+    const y = r.top + 8;
+    const d = document.createElement('div');
+    d.className = `floatnum ${kind}`;
+    d.textContent = text;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    document.body.appendChild(d);
+    requestAnimationFrame(() => {
+      d.style.opacity = '1';
+      d.style.transform = 'translate(-50%, -6px)';
+    });
+    setTimeout(() => {
+      d.style.opacity = '0';
+      d.style.transform = 'translate(-50%, -26px)';
+    }, 450);
+    setTimeout(() => d.remove(), 900);
+  }
+  function floatGold(delta){
+    if(!delta) return;
+    const el = document.getElementById('chipGold');
+    const sign = delta >= 0 ? "+" : "−";
+    floatAtEl(el, `${sign}${Math.abs(Math.round(delta))}g`, delta>=0 ? "good" : "bad");
+  }
+  function floatFood(delta){
+    if(!delta) return;
+    const el = document.getElementById('chipFood');
+    const sign = delta >= 0 ? "+" : "−";
+    floatAtEl(el, `${sign}${Math.abs(Math.round(delta))} Fd`, delta>=0 ? "good" : "bad");
+  }
+  // Economy curves
+  function getTradeHealth(){
+    if(round >= 12) return 0;
+    return Math.max(0, Math.floor(100 - (round * 8)));
+  }
+  function getGarumPrice(){
+    if(round >= 10) return 0;
+    return Math.max(2, Math.floor(22 - (round * 2.2)));
+  }
+  function getFoodPriceGold(){
+    const th = getTradeHealth();
+    const cost = Math.round(10 + ( (100 - th) / 100 ) * 12);
+    return Math.max(10, cost);
+  }
+  function getSellFoodRate(){
+    const th = getTradeHealth();
+    const g = Math.round(2 + (th/100) * 3);
+    return Math.max(2, Math.min(5, g));
+  }
+  function getTaxDue(){
+    return Math.round(10 + round*2 + Math.floor(round/3));
+  }
+  // Roman cap +2 through Gen 10
+  function getRomanCap(gen){
+    let base;
+    if(gen <= 4) base = 6;
+    else if(gen === 5) base = 4;
+    else if(gen === 6) base = 3;
+    else if(gen === 7 || gen === 8) base = 2;
+    else if(gen === 9 || gen === 10) base = 1;
+    else base = 0;
+    if(gen <= 10) base += 2; 
+    return base;
+  }
+  function updatePriceText(){
+    const importCost = getFoodPriceGold();
+    UI.sub.import.textContent = `${importCost}g → ${IMPORT_YIELD} Fd`;
+    const sellRate = getSellFoodRate();
+    UI.sub.sell.textContent = `10 Fd → ${sellRate}g`;
+    UI.sub.unit.textContent = `${PRICES_G.soldier}g (or ${PRICES_F.soldier} Fd)`;
+    UI.sub.wall.textContent = `${PRICES_G.wall}g (or ${PRICES_F.wall} Fd)`;
+  }
+  function px(x,y,s,col){ CTX.fillStyle = col; CTX.fillRect(x,y,s,s); }
+  function drawSoldierSprite(kind, x, y, scale){
+    const P = {
+      metal:'#b7bcc5', black:'#111114', roman:'#c53030', you:'#1f9d55',
+      inv:'#7a4a21', gold:'#fbbf24', white:'#e7e7ea', shadow:'rgba(0,0,0,0.35)'
+    };
+    let coat = kind==='roman' ? P.roman : (kind==='yours' ? P.you : P.inv);
+    const s = scale, ox = x, oy = y;
+    CTX.fillStyle = P.shadow;
+    CTX.fillRect(ox + 1*s, oy + 7*s, 6*s, 1*s);
+    px(ox+1*s, oy+6*s, s, P.black); px(ox+2*s, oy+6*s, s, P.black);
+    px(ox+5*s, oy+6*s, s, P.black); px(ox+6*s, oy+6*s, s, P.black);
+    px(ox+2*s, oy+5*s, s, P.metal); px(ox+5*s, oy+5*s, s, P.metal);
+    for(let dx=2; dx<=5; dx++){
+      px(ox+dx*s, oy+3*s, s, coat);
+      px(ox+dx*s, oy+4*s, s, coat);
+      px(ox+dx*s, oy+4*s, s, P.black);
+    }
+    if(kind==='roman'){
+      for(let dx=2; dx<=5; dx++) px(ox+dx*s, oy+1*s, s, P.roman);
+      px(ox+3*s, oy+0*s, s, P.gold); px(ox+4*s, oy+0*s, s, P.gold);
+    } else if(kind==='yours'){
+      for(let dx=2; dx<=5; dx++) px(ox+dx*s, oy+1*s, s, P.you);
+      px(ox+3*s, oy+0*s, s, P.white); px(ox+4*s, oy+0*s, s, P.white);
+    } else {
+      for(let dx=2; dx<=5; dx++) px(ox+dx*s, oy+1*s, s, '#4b2d14');
+    }
+    if(kind==='roman'){
+      px(ox+7*s, oy+2*s, s, P.metal); px(ox+7*s, oy+3*s, s, P.metal);
+      px(ox+7*s, oy+1*s, s, P.gold);
+    } else {
+      px(ox+0*s, oy+4*s, s, P.metal); px(ox+0*s, oy+5*s, s, P.metal);
+    }
+  }
+  function drawLordSprite(x, y, scale){
+    const s = scale, ox = x, oy = y;
+    const C = {
+      shadow:'rgba(0,0,0,0.35)',
+      boot:'#1a1a1c',
+      tunic:'#2f2f35',
+      cloak:'#b91c1c',
+      cloak2:'#ef4444',
+      skin:'#d8b48a',
+      hair:'#1b1b1d',
+      staff:'#8b5a2b',
+      staffTip:'#fbbf24',
+      metal:'#b7bcc5'
+    };
+    CTX.fillStyle = C.shadow;
+    CTX.fillRect(ox+2*s, oy+11*s, 8*s, 1*s);
+    px(ox+3*s, oy+10*s, s, C.boot);
+    px(ox+4*s, oy+10*s, s, C.boot);
+    px(ox+7*s, oy+10*s, s, C.boot);
+    px(ox+8*s, oy+10*s, s, C.boot);
+    for(let dx=4; dx<=7; dx++){
+      px(ox+dx*s, oy+8*s, s, C.tunic);
+      px(ox+dx*s, oy+9*s, s, C.tunic);
+    }
+    for(let dx=3; dx<=8; dx++) px(ox+dx*s, oy+7*s, s, C.cloak);
+    for(let dx=2; dx<=9; dx++) px(ox+dx*s, oy+6*s, s, C.cloak);
+    px(ox+2*s, oy+5*s, s, C.cloak);
+    px(ox+9*s, oy+5*s, s, C.cloak);
+    px(ox+4*s, oy+6*s, s, C.cloak2);
+    px(ox+7*s, oy+6*s, s, C.cloak2);
+    for(let dx=4; dx<=7; dx++){
+      px(ox+dx*s, oy+5*s, s, C.tunic);
+      px(ox+dx*s, oy+4*s, s, C.tunic);
+    }
+    px(ox+5*s, oy+2*s, s, C.skin);
+    px(ox+6*s, oy+2*s, s, C.skin);
+    px(ox+5*s, oy+3*s, s, C.skin);
+    px(ox+6*s, oy+3*s, s, C.skin);
+    px(ox+5*s, oy+1*s, s, C.hair);
+    px(ox+6*s, oy+1*s, s, C.hair);
+    px(ox+4*s, oy+2*s, s, C.hair);
+    px(ox+7*s, oy+2*s, s, C.hair);
+    for(let dy=2; dy<=10; dy++) px(ox+1*s, oy+dy*s, s, C.staff);
+    px(ox+1*s, oy+1*s, s, C.staffTip);
+    px(ox+4*s, oy+5*s, s, C.metal);
+  }
+  function init(){
+    resize();
+    window.addEventListener('resize', resize);
+    grid = Array(GRID_SIZE).fill(null).map(()=>Array(GRID_SIZE).fill(null));
+    // Central fort (occupies center)
+    grid[FORT.gy][FORT.gx] = { type:'fort', hp: 999 };
+    // Starter economy tiles
+    addBuilding(12, 10, 'garum');
+    addBuilding(8, 10, 'farm');
+    soldiers.push({gx:10, gy:11, hp:UNIT_HP, type:'yours', isRoman:false});
+    setSel('garum');
+    updateUI();
+    log("Gov: The fort holds the heart of the province.", "blue");
+    moveInt = setInterval(stepPlayer, MOVE_MS);
+    requestAnimationFrame(loop);
+  }
+  document.getElementById('btnStart').onclick = () => {
+    document.getElementById('overlay').style.display = 'none';
+    gameActive = true;
+    init();
+  };
+  UI.btnToggle.onclick = () => {
+    UI.controls.classList.toggle('collapsed');
+    UI.btnToggle.textContent = UI.controls.classList.contains('collapsed') ? "Show ▴" : "Hide ▾";
+    setTimeout(syncLayoutVars, 250);
+  };
+  const ZOOM_MIN = 0.75;
+  const ZOOM_MAX = 5.0;
+  document.getElementById('btnZoomIn').onclick = () => { cam.scale = Math.min(ZOOM_MAX, cam.scale + 0.5); };
+  document.getElementById('btnZoomOut').onclick = () => { cam.scale = Math.max(ZOOM_MIN, cam.scale - 0.5); };
+  document.getElementById('btnRecenter').onclick = () => { cam.x = player.gx*TILE_SIZE + TILE_SIZE/2; cam.y = player.gy*TILE_SIZE + TILE_SIZE/2; };
+  
+  // KEYBOARD LISTENERS
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if(k==='w' || k==='arrowup') { keys.w = true; e.preventDefault(); }
+    if(k==='a' || k==='arrowleft') { keys.a = true; e.preventDefault(); }
+    if(k==='s' || k==='arrowdown') { keys.s = true; e.preventDefault(); }
+    if(k==='d' || k==='arrowright') { keys.d = true; e.preventDefault(); }
+    if(e.key === ' '){ nextPhase(); e.preventDefault(); }
+    if(k==='1') setSel('garum');
+    if(k==='2') setSel('farm');
+    if(k==='3') setSel('soldier');
+    if(k==='4') setSel('wall');
+    if(k==='escape') setSel('clear');
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if(k==='w' || k==='arrowup') keys.w = false;
+    if(k==='a' || k==='arrowleft') keys.a = false;
+    if(k==='s' || k==='arrowdown') keys.s = false;
+    if(k==='d' || k==='arrowright') keys.d = false;
+  });
+
+  // Tap-to-build
+  let tapDown = null;
+  CANVAS.addEventListener('pointerdown', (e) => {
+    if(!gameActive) return;
+    tapDown = {x:e.clientX, y:e.clientY};
+    CANVAS.setPointerCapture(e.pointerId);
+  });
+  CANVAS.addEventListener('pointerup', (e) => {
+    if(!gameActive) return;
+    try{ CANVAS.releasePointerCapture(e.pointerId); }catch(_){}
+    if(!tapDown) return;
+    const dx = e.clientX - tapDown.x, dy = e.clientY - tapDown.y;
+    tapDown = null;
+    if(Math.abs(dx)+Math.abs(dy) > 10) return;
+    const cell = screenToWorld(e.clientX, e.clientY);
+    handleTileClick(cell.gx, cell.gy);
+  });
+  function screenToWorld(sx, sy){
+    const cx = CANVAS.width / 2;
+    const cy = CANVAS.height / 2;
+    const wx = (sx - cx) / cam.scale + cam.x;
+    const wy = (sy - cy) / cam.scale + cam.y;
+    return { gx: Math.floor(wx / TILE_SIZE), gy: Math.floor(wy / TILE_SIZE) };
+  }
+  window.setSel = function(type){
+    buildMode = type;
+    const label = (type === 'garum') ? 'GARUM VATS' : type.toUpperCase();
+    UI.selText.textContent = "BUILD: " + label;
+    document.querySelectorAll('button.big').forEach(b=>b.classList.remove('active'));
+    const map = {garum:'bGarum', farm:'bFarm', wall:'bWall', soldier:'bSoldSoldier', clear:'bClear'};
+    const id = map[type];
+    if(id) document.getElementById(id).classList.add('active');
+  };
+  window.importGrain = function(){
+    if(phase !== 'build') return;
+    const th = getTradeHealth();
+    if(th <= 0){ popup("No ships. Trade dead.", "bad"); return; }
+    const cost = getFoodPriceGold();
+    if(gold >= cost){
+      gold -= cost; food += IMPORT_YIELD;
+      floatGold(-cost); floatFood(+IMPORT_YIELD);
+      popup(`+${IMPORT_YIELD} Food`, "good");
+      log(`Imported grain: -${cost}g +${IMPORT_YIELD} Food`, "blue");
+      updateUI();
+    } else popup(`Need ${cost}g`, "bad");
+  };
+  window.sellFood = function(){
+    if(phase !== 'build') return;
+    const rate = getSellFoodRate();
+    if(food >= 10){
+      food -= 10; gold += rate;
+      floatFood(-10); floatGold(+rate);
+      popup(`+${rate}g`, "good");
+      log(`Sold food: -10 Food +${rate}g`, "blue");
+      updateUI();
+    } else popup("Need 10 Food", "bad");
+  };
+  function syncTaxButtonStyles(){
+    UI.btnPay.classList.remove('selected-pay');
+    UI.btnRefuse.classList.remove('selected-refuse');
+    if(taxChoice === 'pay') UI.btnPay.classList.add('selected-pay');
+    if(taxChoice === 'refuse') UI.btnRefuse.classList.add('selected-refuse');
+  }
+  window.chooseTax = function(choice){
+    if(phase !== 'build') return;
+    taxChoice = choice;
+    if(choice === 'pay'){
+      const due = getTaxDue();
+      if(gold < due){
+        taxChoice = null;
+        popup(`Need ${due}g`, "bad");
+        log(`Tax due is ${due}g. Not enough gold.`, "bad");
+        updateUI();
+        return;
+      }
+      const cap = getRomanCap(round);
+      log(`Tax pledged: ${due}g. Rome will maintain up to ${cap} patrols.`, "good");
+    } else {
+      log("Tax refused. Any Romans present will turn raider at wave start.", "warn");
+    }
+    updateUI();
+  };
+  function canAfford(type){
+    if(type === 'garum' || type === 'farm') return (gold >= PRICES_G[type]);
+    if(type === 'wall' || type === 'soldier'){
+      return (gold >= PRICES_G[type]) || (food >= PRICES_F[type]);
+    }
+    return false;
+  }
+  function payFor(type){
+    if(type === 'garum' || type === 'farm'){
+      gold -= PRICES_G[type];
+      return {paid:'gold', amount: PRICES_G[type]};
+    }
+    if(type === 'wall' || type === 'soldier'){
+      if(gold >= PRICES_G[type]){
+        gold -= PRICES_G[type];
+        return {paid:'gold', amount: PRICES_G[type]};
+      }
+      food -= PRICES_F[type];
+      return {paid:'food', amount: PRICES_F[type]};
+    }
+    return {paid:'none', amount:0};
+  }
+  function handleTileClick(gx, gy){
+    if(phase !== 'build') return;
+    if(gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
+    // No building on the fort tile
+    if(gx === FORT.gx && gy === FORT.gy){
+      popup("The fort stands here.", "warn");
+      return;
+    }
+    const cell = grid[gy][gx];
+    if(buildMode === 'clear'){
+      if(cell && cell.type !== 'fort'){
+        grid[gy][gx] = null;
+        popup("Cleared", "warn");
+        updateUI();
+      }
+      return;
+    }
+    if(cell) { popup("Blocked", "bad"); return; }
+    if(gx === player.gx && gy === player.gy) return;
+    if(!canAfford(buildMode)){
+      popup("Can't afford", "bad");
+      return;
+    }
+    const p = payFor(buildMode);
+    if(p.paid === 'gold') floatGold(-p.amount);
+    if(p.paid === 'food') floatFood(-p.amount);
+    if(buildMode === 'soldier'){
+      soldiers.push({gx, gy, hp:UNIT_HP, type:'yours', isRoman:false});
+      popup("Recruited", "good");
+      log(`Recruited (${p.paid==='gold'?('-'+p.amount+'g'):('-'+p.amount+' Food')})`, "good");
+    } else {
+      let hp = 3;
+      if(buildMode === 'wall') hp = 4;
+      grid[gy][gx] = {type:buildMode, hp};
+      popup("Built", "good");
+      log(`Built ${buildMode === 'garum' ? 'garum vats' : buildMode} (${p.paid==='gold'?('-'+p.amount+'g'):('-'+p.amount+' Food')})`, "good");
+    }
+    updateUI();
+  }
+  function addBuilding(gx, gy, type){ grid[gy][gx] = {type, hp:3}; }
+  window.nextPhase = function(){
+    if(phase !== 'build') return;
+    if(waveInt) return;
+    if(!taxChoice){ popup("Pay or Refuse", "bad"); return; }
+    if(taxChoice === 'pay'){
+      const due = getTaxDue();
+      if(gold < due){
+        popup(`Need ${due}g`, "bad");
+        log(`Tax due ${due}g not paid. Choose again.`, "bad");
+        taxChoice = null;
+        updateUI();
+        return;
+      }
+      gold -= due;
+      floatGold(-due);
+      log(`Paid tax: -${due}g`, "warn");
+    }
+    phase = 'wave';
+    UI.badge.textContent = "DEFEND";
+    UI.badge.style.color = "var(--red)";
+    spawnEntities();
+    let waveTicks = 0;
+    waveInt = setInterval(() => {
+      runWaveTick();
+      waveTicks++;
+      if(waveTicks >= MAX_WAVE_TICKS || enemies.length === 0){
+        clearInterval(waveInt);
+        waveInt = null;
+        endWave();
+      }
+    }, TICK_MS);
+  };
+  function spawnEntities(){
+    const base = 3 + Math.floor(round/2);
+    const softCap = Math.max(4, soldiers.filter(s=>s.type==='yours').length + 2);
+    const count = Math.min(base, softCap);
+    for(let i=0; i<count; i++){
+      let pt = getEdgePoint();
+      enemies.push({gx:pt.gx, gy:pt.gy, hp:UNIT_HP, type:'invader'});
+    }
+    if(taxChoice === 'refuse'){
+      let flipped = 0;
+      const kept = [];
+      for(const s of soldiers){
+        if(s.type === 'roman'){
+          enemies.push({gx:s.gx, gy:s.gy, hp:Math.max(1, s.hp), type:'invader'});
+          flipped++;
+        } else kept.push(s);
+      }
+      soldiers = kept;
+      if(flipped > 0) log(`${flipped} Roman patrols turned raider.`, "bad");
+    } else {
+      const cap = getRomanCap(round);
+      const currentRomans = soldiers.filter(s=>s.type==='roman').length;
+      const need = Math.max(0, cap - currentRomans);
+      if(cap <= 0){
+        log("Rome offers only words. No patrols remain in the province.", "warn");
+      } else if(need > 0){
+        for(let i=0; i<need; i++){
+          let pt = getEdgePoint();
+          soldiers.push({gx:pt.gx, gy:pt.gy, hp:UNIT_HP, type:'roman', isRoman:true});
+        }
+        log(`Rome dispatches ${need} patrol(s). Cap this gen: ${cap}.`, "blue");
+      } else {
+        log(`Roman patrols remain (${currentRomans}/${cap}).`, "blue");
+      }
+    }
+    prevTax = taxChoice;
+  }
+  const ATTACK_CD_TICKS = 2;
+  function runWaveTick(){
+    for(const s of soldiers) s.cd = Math.max(0, (s.cd||0) - 1);
+    for(const e of enemies) e.cd = Math.max(0, (e.cd||0) - 1);
+    // Fort auto-fire
+    if(FORT.cd > 0) FORT.cd--;
+    if(FORT.cd === 0){
+      const tgt = getNearest({gx:FORT.gx, gy:FORT.gy}, enemies);
+      if(tgt && dist({gx:FORT.gx, gy:FORT.gy}, tgt) <= FORT.range){
+        tgt.hp -= FORT.dmg;
+        // arrow visual
+        arrows.push({
+          x1: FORT.gx*TILE_SIZE + TILE_SIZE/2,
+          y1: FORT.gy*TILE_SIZE + TILE_SIZE/2,
+          x2: tgt.gx*TILE_SIZE + TILE_SIZE/2,
+          y2: tgt.gy*TILE_SIZE + TILE_SIZE/2,
+          ttl: 10
+        });
+        FORT.cd = FORT.cdTicks;
+      } else {
+        FORT.cd = 1;
+      }
+    }
+    // Soldiers act
+    for(const s of soldiers){
+      const target = getNearest(s, enemies);
+      if(!target) continue;
+      if(dist(s, target) <= 1){
+        if((s.cd||0)===0){ attack(s, target); s.cd = ATTACK_CD_TICKS; }
+      } else moveToward(s, target);
+    }
+    enemies = enemies.filter(e => e.hp > 0);
+    // Enemies act
+    const targets = getAllTargets();
+    for(const e of enemies){
+      const t = getNearest(e, targets);
+      if(!t) continue;
+      if(dist(e, t) <= 1){
+        if((e.cd||0)===0){
+          if(t.isPlayer){
+            player.hp -= DMG;
+            popup("HIT!", "bad");
+            if(player.hp <= 0) gameOver();
+          } else if(t.isUnit){
+            t.ref.hp -= DMG;
+          } else if(t.isBuilding){
+            // fort is a building but effectively indestructible
+            if(t.ref.type !== 'fort') t.ref.hp -= DMG;
+          }
+          e.cd = ATTACK_CD_TICKS;
+        }
+      } else moveToward(e, t);
+    }
+    soldiers = soldiers.filter(s => s.hp > 0);
+    cleanupBuildings();
+  }
+  function endWave(){
+    phase = 'resolve';
+    UI.badge.textContent = "INCOME";
+    UI.badge.style.color = "var(--amber)";
+    let farms = 0, garumVats = 0;
+    for(let y=0; y<GRID_SIZE; y++) for(let x=0; x<GRID_SIZE; x++){
+      if(grid[y][x]?.type === 'farm') farms++;
+      if(grid[y][x]?.type === 'garum') garumVats++;
+    }
+    const incomeFood = farms * PROD.farm;
+    const garumPrice = getGarumPrice();
+    const incomeGold = garumVats * garumPrice;
+    const myCount = soldiers.filter(s=>s.type==='yours').length;
+    const costUpkeep = myCount * UPKEEP_FOOD;
+    food += incomeFood;
+    gold += incomeGold;
+    food -= costUpkeep;
+    if(incomeFood) floatFood(+incomeFood);
+    if(incomeGold) floatGold(+incomeGold);
+    if(costUpkeep) floatFood(-costUpkeep);
+    log(`--- G${round} Summary ---`, "warn");
+    if(garumVats>0) log(`Garum exports: ${garumVats} × ${garumPrice} = +${incomeGold}g`, "blue");
+    if(farms>0) log(`Farm harvest: +${incomeFood} Food`, "good");
+    log(`Upkeep: -${costUpkeep} Food`, costUpkeep>0 ? "warn" : "neutral");
+    if(food < 0){
+      const desert = Math.ceil(Math.abs(food) / 5);
+      log(`Starvation! ${desert} soldiers deserted.`, "bad");
+      const my = soldiers.filter(s => s.type === 'yours');
+      const keep = Math.max(0, my.length - desert);
+      soldiers = soldiers.filter(s => s.type !== 'yours');
+      for(let i=0; i<keep; i++) soldiers.push(my[i]);
+      food = 0;
+    }
+    // Apply next-gen Roman cap (recall excess)
+    const nextCap = getRomanCap(round + 1);
+    const romansNow = soldiers.filter(s=>s.type==='roman').length;
+    if(romansNow > nextCap){
+      const removeN = romansNow - nextCap;
+      let removed = 0;
+      const kept = [];
+      for(const s of soldiers){
+        if(s.type === 'roman' && removed < removeN){ removed++; continue; }
+        kept.push(s);
+      }
+      soldiers = kept;
+      log(`Rome recalls ${removeN} patrol(s). New cap next gen: ${nextCap}.`, "warn");
+    }
+    round++;
+    phase = 'build';
+    taxChoice = null;
+    UI.badge.textContent = "BUILD";
+    UI.badge.style.color = "var(--amber)";
+    updateUI();
+  }
+  function attack(attacker, target){
+    target.hp -= DMG;
+    if(Math.random() < 0.22) attacker.hp -= 1;
+  }
+  function getEdgePoint(){
+    const r = Math.floor(Math.random()*4);
+    if(r===0) return {gx:0, gy:Math.floor(Math.random()*GRID_SIZE)};
+    if(r===1) return {gx:GRID_SIZE-1, gy:Math.floor(Math.random()*GRID_SIZE)};
+    if(r===2) return {gx:Math.floor(Math.random()*GRID_SIZE), gy:0};
+    return {gx:Math.floor(Math.random()*GRID_SIZE), gy:GRID_SIZE-1};
+  }
+  function getNearest(me, list){
+    let nearest = null, minD = 999;
+    for(const o of list){
+      const d = dist(me, o);
+      if(d < minD){ minD = d; nearest = o; }
+    }
+    return nearest;
+  }
+  function getAllTargets(){
+    const t = [{gx:player.gx, gy:player.gy, isPlayer:true, ref:player}];
+    for(const s of soldiers) t.push({gx:s.gx, gy:s.gy, isUnit:true, ref:s});
+    for(let y=0; y<GRID_SIZE; y++) for(let x=0; x<GRID_SIZE; x++){
+      if(grid[y][x]) t.push({gx:x, gy:y, isBuilding:true, ref:grid[y][x]});
+    }
+    return t;
+  }
+  function dist(a, b){ return Math.abs(a.gx - b.gx) + Math.abs(a.gy - b.gy); }
+  function isWall(gx, gy){
+    const c = grid[gy]?.[gx];
+    return c && c.type === 'wall';
+  }
+  function moveToward(u, t){
+    let dx = t.gx - u.gx;
+    let dy = t.gy - u.gy;
+    let tx = u.gx, ty = u.gy;
+    if(Math.abs(dx) > Math.abs(dy)) tx += Math.sign(dx);
+    else ty += Math.sign(dy);
+    if(tx<0 || tx>=GRID_SIZE || ty<0 || ty>=GRID_SIZE) return;
+    if(isWall(tx,ty) || (tx===FORT.gx && ty===FORT.gy)) return;
+    u.gx = tx; u.gy = ty;
+  }
+  function cleanupBuildings(){
+    for(let y=0; y<GRID_SIZE; y++) for(let x=0; x<GRID_SIZE; x++){
+      if(grid[y][x] && grid[y][x].type !== 'fort' && grid[y][x].hp <= 0) grid[y][x] = null;
+    }
+  }
+  function gameOver(){
+    if(waveInt){ clearInterval(waveInt); waveInt = null; }
+    if(moveInt){ clearInterval(moveInt); moveInt = null; }
+    alert("The Estate has fallen.");
+    location.reload();
+  }
+  // ---------- JOYSTICK & KEYBOARD ----------
+  const joy = { active:false, pid:null, cx:0, cy:0, dx:0, dy:0, vx:0, vy:0, max:42, dead:0.18 };
+  function setKnob(dx, dy){
+    UI.joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+  function joyVector(){
+    // Joystick
+    let jx = 0, jy = 0;
+    const mag = Math.hypot(joy.vx, joy.vy);
+    if(mag >= joy.dead) { jx = joy.vx; jy = joy.vy; }
+    
+    // Keyboard override
+    let kx = 0, ky = 0;
+    if(keys.w) ky = -1;
+    if(keys.s) ky = 1;
+    if(keys.a) kx = -1;
+    if(keys.d) kx = 1;
+    
+    // If keyboard is used, return that, otherwise joystick
+    if(kx !== 0 || ky !== 0) return {x:kx, y:ky};
+    return {x:jx, y:jy};
+  }
+  UI.joy.addEventListener('pointerdown', (e)=>{
+    if(!gameActive) return;
+    joy.active = true;
+    joy.pid = e.pointerId;
+    UI.joy.setPointerCapture(e.pointerId);
+    const r = UI.joy.getBoundingClientRect();
+    joy.cx = r.left + r.width/2;
+    joy.cy = r.top + r.height/2;
+    updateJoy(e.clientX, e.clientY);
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  UI.joy.addEventListener('pointermove', (e)=>{
+    if(!joy.active || e.pointerId !== joy.pid) return;
+    updateJoy(e.clientX, e.clientY);
+    e.preventDefault();
+  });
+  UI.joy.addEventListener('pointerup', (e)=>{
+    if(e.pointerId !== joy.pid) return;
+    try{ UI.joy.releasePointerCapture(joy.pid); }catch(_){}
+    joy.active = false;
+    joy.pid = null;
+    joy.dx = joy.dy = 0;
+    joy.vx = joy.vy = 0;
+    setKnob(0,0);
+    e.preventDefault();
+  });
+  function updateJoy(x,y){
+    let dx = x - joy.cx;
+    let dy = y - joy.cy;
+    const m = Math.hypot(dx,dy);
+    if(m > joy.max){
+      dx = dx / m * joy.max;
+      dy = dy / m * joy.max;
+    }
+    joy.dx = dx; joy.dy = dy;
+    setKnob(dx,dy);
+    joy.vx = dx / joy.max;
+    joy.vy = dy / joy.max;
+  }
+  function stepPlayer(){
+    if(!gameActive) return;
+    const v = joyVector();
+    if(v.x === 0 && v.y === 0) return;
+    let dx = 0, dy = 0;
+    if(Math.abs(v.x) > Math.abs(v.y)) dx = Math.sign(v.x);
+    else dy = Math.sign(v.y);
+    const nx = player.gx + dx;
+    const ny = player.gy + dy;
+    if(nx<0 || nx>=GRID_SIZE || ny<0 || ny>=GRID_SIZE) return;
+    if(isWall(nx,ny) || (nx===FORT.gx && ny===FORT.gy)) return;
+    player.gx = nx;
+    player.gy = ny;
+  }
+  function loop(){
+    const targetX = player.gx*TILE_SIZE + TILE_SIZE/2;
+    const targetY = player.gy*TILE_SIZE + TILE_SIZE/2;
+    cam.x += (targetX - cam.x) * 0.10;
+    cam.y += (targetY - cam.y) * 0.10;
+    CTX.fillStyle = '#111';
+    CTX.fillRect(0, 0, CANVAS.width, CANVAS.height);
+    CTX.save();
+    CTX.translate(CANVAS.width/2, CANVAS.height/2);
+    CTX.scale(cam.scale, cam.scale);
+    CTX.translate(-cam.x, -cam.y);
+    CTX.fillStyle = '#1a1a1c';
+    CTX.fillRect(-50, -50, WORLD_W+100, WORLD_H+100);
+    for(let y=0; y<GRID_SIZE; y++) for(let x=0; x<GRID_SIZE; x++){
+      const isDark = (x+y)%2===0;
+      CTX.fillStyle = isDark ? '#2d4e30' : '#365a3b';
+      const px0 = x * TILE_SIZE, py0 = y * TILE_SIZE;
+      CTX.fillRect(px0, py0, TILE_SIZE, TILE_SIZE);
+      const cell = grid[y][x];
+      if(cell){
+        drawBuilding(cell.type, px0, py0);
+        if(cell.type !== 'fort' && cell.hp < 3) {
+          CTX.fillStyle = '#f87171';
+          CTX.fillRect(px0+4, py0+2, (cell.hp/3)*24, 2);
+        }
+      }
+    }
+    // Arrow visuals
+    if(arrows.length){
+      for(const a of arrows){
+        CTX.strokeStyle = `rgba(251,191,36,${Math.max(0, a.ttl/10)})`;
+        CTX.lineWidth = 2;
+        CTX.beginPath();
+        CTX.moveTo(a.x1, a.y1);
+        CTX.lineTo(a.x2, a.y2);
+        CTX.stroke();
+        a.ttl--;
+      }
+      arrows = arrows.filter(a=>a.ttl>0);
+    }
+    for(const u of soldiers) drawUnit(u);
+    for(const u of enemies) drawUnit(u);
+    drawPlayerLord();
+    CTX.restore();
+    requestAnimationFrame(loop);
+  }
+  function drawBuilding(type, x, y){
+    const P = TILE_SIZE;
+    if(type==='wall'){
+      CTX.fillStyle = '#555'; CTX.fillRect(x+2, y+2, P-4, P-4);
+      CTX.fillStyle = '#777'; CTX.fillRect(x+6, y+6, P-12, P-12);
+    } else if(type==='farm'){
+      CTX.fillStyle = '#8B4513'; CTX.fillRect(x+4, y+4, P-8, P-8);
+      CTX.fillStyle = '#32CD32';
+      CTX.fillRect(x+8, y+8, 4, 12); CTX.fillRect(x+16, y+8, 4, 12);
+    } else if(type==='garum'){
+      CTX.fillStyle = '#444'; CTX.fillRect(x+4, y+4, P-8, P-8);
+      CTX.fillStyle = '#fbbf24'; CTX.fillRect(x+10, y+10, P-20, P-20);
+    } else if(type==='fort'){
+      // chunky stone keep + banner
+      CTX.fillStyle = '#4b5563'; CTX.fillRect(x+3, y+6, P-6, P-6);
+      CTX.fillStyle = '#6b7280'; CTX.fillRect(x+6, y+9, P-12, P-12);
+      CTX.fillStyle = '#111'; CTX.fillRect(x+14, y+16, 4, 8);
+      CTX.fillStyle = '#fbbf24'; CTX.fillRect(x+16, y+4, 2, 8);
+      CTX.fillStyle = '#ef4444'; CTX.fillRect(x+18, y+4, 6, 4);
+    }
+  }
+  function drawUnit(u){
+    const x = u.gx * TILE_SIZE + 4, y = u.gy * TILE_SIZE + 6;
+    drawSoldierSprite(u.type, x, y, 3);
+    CTX.fillStyle = 'rgba(255,255,255,0.70)';
+    CTX.fillRect(u.gx*TILE_SIZE+5, u.gy*TILE_SIZE+28, Math.max(0,(u.hp/3))*22, 2);
+  }
+  function drawPlayerLord(){
+    const x = player.gx * TILE_SIZE + 2;
+    const y = player.gy * TILE_SIZE + 2;
+    drawLordSprite(x, y, 2);
+    CTX.fillStyle = 'rgba(255,255,255,0.85)';
+    CTX.fillRect(player.gx*TILE_SIZE+8, player.gy*TILE_SIZE+30, (player.hp/5)*16, 3);
+  }
+  function updateUI(){
+    UI.food.textContent = Math.floor(food);
+    UI.gold.textContent = Math.floor(gold);
+    UI.garum.textContent = getGarumPrice();
+    UI.health.textContent = getTradeHealth() + "%";
+    UI.round.textContent = round;
+    updatePriceText();
+    const th = getTradeHealth();
+    UI.chipHealth.className = 'chip ' + (th>40 ? 'good' : (th>0 ? 'warn' : 'bad'));
+    UI.health.style.color = th > 40 ? "var(--green)" : (th > 0 ? "var(--amber)" : "var(--red)");
+    const due = getTaxDue();
+    UI.tax.textContent = taxChoice ? (taxChoice.toUpperCase() + ` (${due}g)`) : `${due}g`;
+    UI.tax.style.color = taxChoice === 'pay' ? 'var(--green)' : (taxChoice === 'refuse' ? 'var(--red)' : '#fff');
+    syncTaxButtonStyles();
+    document.getElementById('btnNext').disabled = (phase !== 'build' || !taxChoice || !!waveInt);
+    document.getElementById('btnPay').disabled = phase !== 'build';
+    document.getElementById('btnRefuse').disabled = phase !== 'build';
+    document.getElementById('bImport').disabled = (phase !== 'build' || getTradeHealth()<=0);
+  }
+  function popup(text, type){
+    const p = UI.pop;
+    p.textContent = text;
+    p.style.opacity = 1;
+    p.style.top = '40%';
+    p.style.left = '50%';
+    p.style.transform = 'translate(-50%, -50%)';
+    p.style.color = (type==='good') ? 'var(--green)' : (type==='bad') ? 'var(--red)' : 'var(--amber)';
+    setTimeout(() => { p.style.opacity = 0; }, 1200);
+  }
+  function log(msg, type='neutral'){
+    const div = document.createElement('div');
+    div.className = 'log-line ' + type;
+    div.textContent = `[G${round}] ${msg}`;
+    UI.log.appendChild(div);
+    UI.log.scrollTop = UI.log.scrollHeight;
+  }
+})();
+</script>
+</body>
+</html>
