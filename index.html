@@ -9,12 +9,12 @@
     --bg:#0b0b0c; --panel:#151518; --border:#3b3b41; --text:#e7e7ea; --muted:#a0a0aa;
     --green:#34d399; --amber:#fbbf24; --blue:#60a5fa; --red:#f87171; --purple:#a78bfa;
     --hudH: 50px;
-    --controlsH: 220px;
+    --statsH: 56px;
+    --controlsH: 232px;
     --controlsCollapsedH: 50px;
     --radius: 12px;
     --controlsNow: var(--controlsH);
-    --statsNow: 60px;
-    --maxUIWidth: 600px; /* Desktop constraint */
+    --maxUIWidth: 640px; /* Desktop constraint */
   }
   *{box-sizing:border-box}
   html,body{
@@ -25,7 +25,7 @@
   }
   .hud{
     position:fixed; top:0; left:0; right: 0; z-index:30;
-    height:var(--hudH);
+    height:calc(var(--hudH) + env(safe-area-inset-top));
     display:flex; justify-content:center;
     background:linear-gradient(to bottom, rgba(18,18,20,0.98), rgba(18,18,20,0.9));
     border-bottom:1px solid var(--border);
@@ -34,9 +34,9 @@
   .hud-content {
     width: 100%; max-width: var(--maxUIWidth);
     display:flex; justify-content:space-between; align-items:center;
-    padding:0 12px;
+    padding:0 12px; gap:8px;
   }
-  .hud-left{display:flex;gap:10px;align-items:center;min-width:0}
+  .hud-left{display:flex;gap:8px;align-items:center;min-width:0}
   .title{
     font-weight:900; letter-spacing:1px; font-size:14px;
     padding:4px 8px; border:1px solid rgba(255,255,255,0.12);
@@ -50,13 +50,22 @@
     background:rgba(0,0,0,0.25);
     white-space:nowrap;
   }
-  .hud-right{display:flex; gap:10px; align-items:center; justify-content:flex-end;}
+  .badge.role-rome{color:#fca5a5; border-color:rgba(248,113,113,0.45)}
+  .badge.role-lord{color:var(--green); border-color:rgba(52,211,153,0.5)}
+  .hud-right{display:flex; gap:8px; align-items:center; justify-content:flex-end;}
   .roundchip{
     font-size:12px;
     padding:4px 8px; border-radius:99px;
     border:1px solid rgba(255,255,255,0.12);
     background:rgba(255,255,255,0.04);
     white-space:nowrap;
+  }
+  .roundchip b{font-size:14px;color:#fff}
+  .roundchip .yr{color:var(--amber); font-weight:800}
+  .help-btn{
+    width:28px; height:28px; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.06);
+    color:var(--text); font-weight:900; cursor:pointer; flex:0 0 auto;
   }
   .stats-container {
     position:fixed; top:calc(var(--hudH) + env(safe-area-inset-top)); left:0; width:100%;
@@ -74,9 +83,9 @@
   }
   .stats::-webkit-scrollbar { display: none; }
   .chip{
-    flex:0 0 auto;
-    min-width:108px;
-    padding:6px 8px;
+    flex:1 0 auto;
+    min-width:92px;
+    padding:5px 8px;
     border-radius:8px;
     border:1px solid rgba(255,255,255,0.12);
     background:rgba(255,255,255,0.05);
@@ -84,8 +93,10 @@
   }
   .chip .ico{font-size:14px; width:16px; text-align:center}
   .chip .meta{display:flex; flex-direction:column; line-height:1}
-  .chip .l{font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px}
-  .chip .v{font-size:13px; font-weight:900; color:var(--text)}
+  .chip .l{font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap}
+  .chip .v{font-size:13px; font-weight:900; color:var(--text); margin-top:1px}
+  .chip .d{font-size:9px; color:var(--muted); margin-top:2px; white-space:nowrap}
+  .chip .d.good{color:var(--green)} .chip .d.bad{color:var(--red)} .chip .d.warn{color:var(--amber)}
   .chip.good{border-color: rgba(52,211,153,0.35)}
   .chip.warn{border-color: rgba(251,191,36,0.35)}
   .chip.bad{border-color: rgba(248,113,113,0.35)}
@@ -97,10 +108,9 @@
     z-index:1;
     background:#111;
   }
-  canvas{
+  canvas#cv{
     width:100%; height:100%;
     display:block;
-    image-rendering:pixelated;
     cursor:pointer;
     touch-action:none;
   }
@@ -112,23 +122,22 @@
     display:flex; flex-direction:column; gap:8px;
     transition: bottom 0.2s ease;
   }
-  @media (min-width: 600px) {
-    .map-ui {
-      right: calc(50% - var(--maxUIWidth)/2 + 12px);
-    }
+  @media (min-width: 640px) {
+    .map-ui { right: calc(50% - var(--maxUIWidth)/2 + 12px); }
   }
   .mini-btn{
-    width:48px; height:48px;
+    width:44px; height:44px;
     border-radius:50%;
     border:1px solid rgba(255,255,255,0.25);
     background:rgba(0,0,0,0.6);
     color:var(--text);
-    font-size:20px;
+    font-size:19px;
     cursor:pointer;
     display:grid; place-items:center;
     backdrop-filter: blur(4px);
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
   }
+  .mini-btn.txt{font-size:13px; font-weight:900}
   .mini-btn:active{background:rgba(255,255,255,0.2)}
   /* Joystick */
   .joy{
@@ -136,20 +145,17 @@
     z-index:23;
     left:12px;
     bottom: calc(var(--controlsNow) + env(safe-area-inset-bottom) + 12px);
-    width:120px; height:120px;
+    width:112px; height:112px;
     border-radius:50%;
     border:1px solid rgba(255,255,255,0.22);
     background: rgba(0,0,0,0.45);
     backdrop-filter: blur(4px);
     box-shadow: 0 4px 14px rgba(0,0,0,0.55);
     touch-action:none;
+    transition: bottom 0.2s ease;
   }
-  @media (min-width: 600px) {
-    .joy {
-      /* On desktop, we can hide joy if keyboard is preferred, but let's keep it 
-         aligned to the UI constraints for consistency */
-      left: calc(50% - var(--maxUIWidth)/2 + 12px);
-    }
+  @media (min-width: 640px) {
+    .joy { left: calc(50% - var(--maxUIWidth)/2 + 12px); }
   }
   .joy::after{
     content:"";
@@ -160,8 +166,8 @@
   .joy-knob{
     position:absolute;
     left:50%; top:50%;
-    width:56px; height:56px;
-    margin-left:-28px; margin-top:-28px;
+    width:52px; height:52px;
+    margin-left:-26px; margin-top:-26px;
     border-radius:50%;
     border:1px solid rgba(255,255,255,0.30);
     background: rgba(255,255,255,0.10);
@@ -193,34 +199,36 @@
     border-top:1px solid rgba(255,255,255,0.15);
     padding:8px 12px;
     padding-bottom: calc(8px + env(safe-area-inset-bottom));
-    height:var(--controlsH);
+    height:calc(var(--controlsH) + env(safe-area-inset-bottom));
     transition: height 0.2s ease;
     display:flex;
     flex-direction:column;
     overflow:hidden;
     box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
   }
-  /* On desktop, round the top corners of the panel for style */
-  @media (min-width: 600px) {
+  @media (min-width: 640px) {
     .controls {
       border-radius: 12px 12px 0 0;
       border-left: 1px solid rgba(255,255,255,0.15);
       border-right: 1px solid rgba(255,255,255,0.15);
     }
   }
-
-  .controls.collapsed{ height: var(--controlsCollapsedH); }
+  .controls.collapsed{ height: calc(var(--controlsCollapsedH) + env(safe-area-inset-bottom)); }
   .controls.collapsed .controls-body{ display:none; }
   .controls-top{
     display:flex; align-items:center; justify-content:space-between;
     gap:10px;
-    margin-bottom:8px;
+    margin-bottom:6px;
     flex:0 0 auto;
     height: 34px;
   }
-  .panel-title{display:flex; flex-direction:column; gap:0px; min-width:0;}
+  .panel-title{display:flex; flex-direction:column; gap:1px; min-width:0;}
   .panel-title .sel{
     font-size:13px; font-weight:900; color:var(--amber);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .panel-title .selhint{
+    font-size:10px; color:var(--muted);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .toggle{
@@ -232,12 +240,13 @@
     font-size: 11px;
     font-weight:800;
     cursor:pointer;
+    flex:0 0 auto;
   }
   .controls-body{
     flex:1;
     min-height:0;
     display:grid;
-    grid-template-columns: 1.6fr 1fr;
+    grid-template-columns: 1.55fr 1fr;
     gap:8px;
     overflow:hidden;
   }
@@ -257,13 +266,15 @@
   }
   .btn-grid{
     display:grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap:6px;
-    padding-bottom: 20px;
+    padding-bottom: 4px;
   }
+  .btn-grid .wide{ grid-column: 1 / -1; min-height:30px; flex-direction:row; align-items:center; justify-content:center; gap:8px; padding:5px 6px; }
+  .btn-grid .wide .sub{ margin-top:0 }
   button.big{
     border-radius:10px;
-    padding:8px 6px;
+    padding:7px 6px;
     font-size:11px;
     font-weight:900;
     border:1px solid rgba(255,255,255,0.14);
@@ -273,10 +284,11 @@
     display:flex;
     flex-direction:column;
     gap:2px;
-    min-height:50px;
+    min-height:46px;
     text-align: left;
     position: relative;
   }
+  button.big:disabled{opacity:0.45; cursor:not-allowed}
   button.big .keyhint {
     position:absolute; top:4px; right:6px;
     font-size:9px; color:var(--muted); opacity:0.6;
@@ -284,9 +296,9 @@
     padding:0 3px; border-radius:4px;
   }
   button.big .top{display:flex; align-items:center; gap:4px}
-  button.big .ico{font-size:16px}
+  button.big .ico{font-size:15px}
   button.big .name{font-size:11px; font-weight:900; line-height: 1.1;}
-  button.big .sub{font-size:10px; color:rgba(255,255,255,0.6); margin-top:2px}
+  button.big .sub{font-size:10px; color:rgba(255,255,255,0.65); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   button.big:active{background:rgba(255,255,255,0.2)}
   button.big.active{
     background: rgba(251,191,36,0.15);
@@ -295,6 +307,7 @@
   }
   #bImport.big{border-color: rgba(96,165,250,0.5)}
   #bImport.big .name{color: var(--blue)}
+  #bClear.big{border-color: rgba(248,113,113,0.35)}
   .actions{
     display:grid;
     grid-template-columns: 1fr 1fr;
@@ -303,16 +316,21 @@
   .actions .row2{ grid-column: 1 / -1; }
   .act{
     border-radius:10px;
-    padding:10px 4px;
+    padding:6px 4px;
     font-size:12px;
     font-weight:900;
     border:1px solid rgba(255,255,255,0.16);
     background:rgba(255,255,255,0.06);
     color:var(--text);
     cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    line-height:1.1;
     transition: transform 0.05s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
+  .act .as{font-size:10px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+  .act .kh{font-size:10px; font-weight:700; opacity:0.65}
   .act:active{ transform:scale(0.98); }
+  .act:disabled{opacity:0.5; cursor:not-allowed}
   .act.pay{border-color: rgba(52,211,153,0.35); }
   .act.refuse{border-color: rgba(248,113,113,0.35); }
   .act.next{
@@ -320,21 +338,26 @@
     color:#111;
     border:none;
     font-weight:1000;
-    padding:12px 10px;
+    padding:11px 10px;
     font-size: 13px;
   }
+  .act.next:disabled{background:#6b5a24; color:#2a2410; opacity:1}
   .act.selected-pay{
     background: rgba(52,211,153,0.18);
     border-color: rgba(52,211,153,0.85);
     color: var(--green);
     box-shadow: inset 0 0 0 1px rgba(52,211,153,0.55);
   }
+  .act.selected-pay .as{color:var(--green)}
   .act.selected-refuse{
     background: rgba(248,113,113,0.18);
     border-color: rgba(248,113,113,0.85);
     color: var(--red);
     box-shadow: inset 0 0 0 1px rgba(248,113,113,0.55);
   }
+  .act.selected-refuse .as{color:var(--red)}
+  .act.nudge{animation: nudge 0.5s ease 2}
+  @keyframes nudge{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
   .log-area{
     flex:1;
     min-height:0;
@@ -347,25 +370,36 @@
     font-size:10px;
     -webkit-overflow-scrolling: touch;
   }
-  .log-line{margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.06); line-height:1.2}
+  .log-line{margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.06); line-height:1.25}
   .log-line.bad{color:var(--red)}
   .log-line.good{color:var(--green)}
   .log-line.warn{color:var(--amber)}
   .log-line.blue{color:var(--blue)}
-  #overlay{
+  .log-line.era{color:#fff; font-weight:700}
+
+  /* ---------- Overlays (intro, help, end) ---------- */
+  .overlay{
     position:fixed; inset:0;
-    background:rgba(11,11,12,0.95);
-    display:flex; align-items:center; justify-content:center;
+    background:rgba(11,11,12,0.93);
+    display:flex; align-items:flex-start; justify-content:center;
     z-index:999;
     padding:20px;
+    overflow-y:auto;
   }
+  .overlay.hidden{display:none}
   .intro{
-    text-align:center;max-width:400px;width:100%;
+    margin:auto;
+    text-align:center;max-width:440px;width:100%;
     background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;
     box-shadow:0 14px 50px rgba(0,0,0,0.7);
   }
-  .intro h1{margin:0 0 10px 0;font-size:24px;color:var(--amber); letter-spacing:1px}
-  .intro p{font-size:13px;line-height:1.5;color:#cfcfd6;margin:0 0 12px 0; text-align:left}
+  .intro h1{margin:2px 0 10px 0;font-size:26px;color:var(--amber); letter-spacing:1px}
+  .intro p{font-size:13px;line-height:1.5;color:#cfcfd6;margin:0 0 10px 0; text-align:left}
+  .intro .kicker{font-size:11px; letter-spacing:2px; color:var(--muted); font-weight:800; text-transform:uppercase}
+  .intro .ctl{font-size:11px; color:var(--muted)}
+  .howto{list-style:none; padding:0; margin:4px 0 12px; text-align:left}
+  .howto li{display:flex; gap:10px; align-items:flex-start; font-size:13px; line-height:1.4; padding:7px 0; border-top:1px solid rgba(255,255,255,0.07); color:#d4d4dc}
+  .howto li .i{font-size:17px; width:24px; flex:0 0 24px; text-align:center}
   .big-btn{
     width:100%;
     font-size:16px;
@@ -376,17 +410,71 @@
     border-radius:14px;
     font-weight:900;
     cursor:pointer;
-    margin-top:10px;
+    margin-top:6px;
   }
+  .end{max-width:560px}
+  .end .lead{font-size:14px}
+  .end-stats{list-style:none; padding:0; margin:6px 0 10px; text-align:left}
+  .end-stats li{display:flex; gap:10px; align-items:flex-start; font-size:13px; padding:7px 0; border-top:1px solid rgba(255,255,255,0.07); line-height:1.4; color:#d4d4dc}
+  .end-stats li .i{width:22px; flex:0 0 22px; text-align:center}
+  .end-stats b{color:#fff}
+  .charts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:6px 0 4px}
+  @media (max-width:520px){ .charts{grid-template-columns:1fr} }
+  .chart{text-align:left}
+  .chart h3{font-size:12px; margin:0 0 2px; color:var(--text)}
+  .chart .cap{font-size:10px; color:var(--muted); margin-bottom:4px}
+  .chart svg{width:100%; height:auto; display:block}
+  .chart-note{font-size:11px; color:var(--muted); text-align:left; margin:0 0 8px}
+  details.yby{text-align:left; font-size:12px; margin:4px 0 10px; color:#d4d4dc}
+  details.yby summary{cursor:pointer; font-weight:800; color:var(--text); padding:4px 0}
+  .yby-wrap{overflow-x:auto}
+  details.yby table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin-top:4px}
+  details.yby th, details.yby td{padding:4px 5px; border-bottom:1px solid rgba(255,255,255,0.07); text-align:right; white-space:nowrap}
+  details.yby th{color:var(--muted); font-weight:700; font-size:11px}
+  details.yby th:first-child, details.yby td:first-child{text-align:left}
+  .history-box{text-align:left; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px 12px; margin-top:6px}
+  .history-box h3{margin:0 0 4px; font-size:13px; color:var(--amber)}
+  .history-box p{margin:0; font-size:13px; line-height:1.5}
+
+  /* ---------- Generation card ---------- */
+  .gencard{
+    position:fixed; z-index:26;
+    left:50%; top:calc(var(--hudH) + var(--statsH) + env(safe-area-inset-top) + 10px);
+    transform:translateX(-50%);
+    width:min(460px, calc(100% - 24px));
+    background:rgba(21,21,24,0.95);
+    border:1px solid rgba(251,191,36,0.45);
+    border-radius:14px; padding:12px 14px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);
+    cursor:pointer;
+    transition:opacity 0.3s ease, transform 0.3s ease;
+  }
+  .gencard.hidden{opacity:0; pointer-events:none; transform:translate(-50%,-8px)}
+  @media (min-width: 1100px){
+    .gencard{ left:16px; transform:none; width:340px; }
+    .gencard.hidden{ transform:translateY(-8px); }
+  }
+  .gc-last{font-size:11px; color:#c9c9d1; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:7px; margin-bottom:8px; line-height:1.55}
+  .gc-last .bad{color:var(--red); font-weight:800}
+  .gc-last .good{color:var(--green); font-weight:800}
+  .gc-last .gold{color:var(--amber); font-weight:800}
+  .gc-year{font-size:11px; font-weight:900; letter-spacing:1px; color:var(--amber); text-transform:uppercase}
+  .gc-title{font-size:18px; font-weight:900; margin:2px 0 4px}
+  .gc-text{font-size:13px; line-height:1.45; color:#d4d4dc}
+  .gc-effect{font-size:12px; font-weight:800; color:var(--amber); margin-top:6px; line-height:1.4}
+  .gc-first{font-size:12px; margin-top:8px; padding:7px 9px; border-radius:8px; background:rgba(96,165,250,0.12); color:#cfe0ff; line-height:1.45}
+  .gc-hint{font-size:10px; color:var(--muted); margin-top:6px; text-align:right}
+
   .pop{
     position:fixed; pointer-events:none; z-index:100;
-    font-size:18px; font-weight:1000; color:#fff;
+    font-size:17px; font-weight:1000; color:#fff;
     text-shadow:0 2px 4px rgba(0,0,0,0.9);
     opacity:0; transition:opacity 0.3s;
-    background: rgba(0,0,0,0.6);
+    background: rgba(0,0,0,0.7);
     padding: 8px 16px;
     border-radius: 20px;
     white-space: nowrap;
+    left:50%; top:42%; transform:translate(-50%,-50%);
   }
   .floatnum{
     position:fixed;
@@ -398,57 +486,109 @@
     opacity:0;
     transform: translate(-50%, 0);
     will-change: transform, opacity;
+    transition: opacity 0.35s ease, transform 0.45s ease;
   }
   .floatnum.good{ color: var(--green); }
   .floatnum.bad{ color: var(--red); }
   .floatnum.warn{ color: var(--amber); }
-  @media (max-width: 600px){
-    :root{ --controlsH: 240px; }
-    .controls-body{ grid-template-columns: 1fr; gap: 12px;}
-    .btn-grid{ grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 640px){
+    :root{ --controlsH: 282px; }
+    .controls-body{ grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; gap: 6px;}
+    .col:last-child{ overflow:visible }
+    .log-area{ flex:0 0 32px; }
+    button.big{ min-height:44px; }
+    .actions{ grid-template-columns: 1fr 1fr 1.25fr; }
+    .actions .row2{ grid-column:auto; }
+    .act.next{ padding:6px 4px; font-size:12px; }
     .keyhint { display: none; } /* Hide shortcuts on mobile */
+  }
+  @media (max-width: 430px){
+    .title{display:none}
   }
 </style>
 </head>
 <body>
-<div id="overlay">
+<div id="overlay" class="overlay">
   <div class="intro">
+    <div class="kicker">110 AD — 476 AD</div>
     <h1>Provincia</h1>
-    <p><b></b></p>
-    <p>Export <b>Garum</b> early. When trade collapses, farms become life.</p>
-    <p>Pay taxes to keep Roman help… for a while.</p>
-    <p style="font-size:11px; color:var(--muted)">Controls: Tap/Mouse to build. Joystick or WASD/Arrows to move.</p>
+    <p>You govern a Roman province on the coast. Your workers make <b>garum</b> — the fish sauce every Roman kitchen wants — and merchant carts come down the Roman road to buy it with gold.</p>
+    <p>That gold buys grain to feed your people, and your <b>taxes</b> pay for Roman soldiers to keep the roads safe. But empires don't last forever. Can your family survive <b>12 generations</b>?</p>
+    <ul class="howto">
+      <li><span class="i">🏺</span><span><b>Garum Vats</b> earn gold — but only if merchants still come to buy.</span></li>
+      <li><span class="i">🍞</span><span>Your people <b>must eat</b>. Import grain, or grow it on <b>Farms</b>.</span></li>
+      <li><span class="i">🏛️</span><span><b>Pay Tax</b> and Rome sends soldiers… while it still can. Or <b>Refuse</b>.</span></li>
+      <li><span class="i">⚔️</span><span>Each generation, <b>more invaders</b> come. Defend your lord with soldiers, walls and the fort.</span></li>
+    </ul>
+    <p class="ctl">Tap or click the map to build · WASD, arrow keys or the joystick to move · Space starts the wave</p>
     <button class="big-btn" id="btnStart">START GOVERNORSHIP</button>
   </div>
 </div>
+
+<div id="endOverlay" class="overlay hidden">
+  <div class="intro end">
+    <div class="kicker" id="endKicker">476 AD</div>
+    <h1 id="endTitle">Lord of the Manor</h1>
+    <p class="lead" id="endLead"></p>
+    <ul class="end-stats" id="endStats"></ul>
+    <div class="charts">
+      <div class="chart"><h3>Gold from garum</h3><div class="cap">gold earned each generation</div><div id="chartGold"></div></div>
+      <div class="chart"><h3>Food from your farms</h3><div class="cap">food harvested each generation</div><div id="chartFood"></div></div>
+    </div>
+    <p class="chart-note" id="chartNote"></p>
+    <details class="yby">
+      <summary>Year-by-year table</summary>
+      <div class="yby-wrap"><table id="ybyTable"></table></div>
+    </details>
+    <div class="history-box">
+      <h3>What really happened</h3>
+      <p>The real Western Roman Empire unraveled the same way. As the army weakened and invaders raided, roads and seas became unsafe and merchants stopped traveling. Specialized goods like garum faded away, because no one could trade them for food. People survived by growing their own food on self-sufficient estates behind their own walls, guarded by local warriors loyal to a lord instead of a faraway emperor. Historians call this the <b>manor system</b> — the start of feudalism.</p>
+    </div>
+    <button class="big-btn" id="btnAgain">PLAY AGAIN</button>
+  </div>
+</div>
+
 <div class="hud">
   <div class="hud-content">
     <div class="hud-left">
       <div class="title">PROVINCIA</div>
+      <div id="roleBadge" class="badge role-rome">🏛️ Governor</div>
       <div id="phaseBadge" class="badge" style="color:var(--amber)">BUILD</div>
     </div>
     <div class="hud-right">
-      <div class="roundchip">Generation <b id="uiRound" style="font-size:14px;color:#fff">1</b></div>
+      <div class="roundchip">Gen <b id="uiRound">1</b> · <span class="yr" id="uiYear">110 AD</span></div>
+      <button class="help-btn" id="btnHelp" title="How to play">?</button>
     </div>
   </div>
 </div>
 <div class="stats-container">
   <div class="stats" aria-label="Stats">
-    <div class="chip" id="chipFood"><div class="ico">🍞</div><div class="meta"><div class="l">Food</div><div class="v" id="uiFood">0</div></div></div>
-    <div class="chip" id="chipGold"><div class="ico">🪙</div><div class="meta"><div class="l">Gold</div><div class="v" id="uiGold">0</div></div></div>
-    <div class="chip" id="chipGarum"><div class="ico">🏺</div><div class="meta"><div class="l">Garum Prices</div><div class="v" id="uiGarum">0</div></div></div>
-    <div class="chip good" id="chipHealth"><div class="ico">🛳️</div><div class="meta"><div class="l">Trade</div><div class="v" id="uiHealth">100%</div></div></div>
-    <div class="chip" id="chipTax"><div class="ico">🏛️</div><div class="meta"><div class="l">Tax</div><div class="v" id="uiTax">-</div></div></div>
+    <div class="chip" id="chipFood" title="Food. Farms grow it; garum workers, soldiers and your household eat it."><div class="ico">🍞</div><div class="meta"><div class="l">Food</div><div class="v" id="uiFood">0</div><div class="d" id="uiFoodD"></div></div></div>
+    <div class="chip" id="chipGold" title="Gold. Merchants pay it for garum. When Rome debases its coins, each coin buys less."><div class="ico">🪙</div><div class="meta"><div class="l">Gold</div><div class="v" id="uiGold">0</div><div class="d" id="uiGoldD"></div></div></div>
+    <div class="chip" id="chipGarum" title="What a merchant pays for one vat's garum."><div class="ico">🏺</div><div class="meta"><div class="l">Garum Price</div><div class="v" id="uiGarum">0</div><div class="d" id="uiGarumD">per vat</div></div></div>
+    <div class="chip good" id="chipHealth" title="Trade Health: the share of your garum that merchants still dare to travel the roads to buy."><div class="ico">🛳️</div><div class="meta"><div class="l">Trade Health</div><div class="v" id="uiHealth">100%</div><div class="d" id="uiHealthD"></div></div></div>
+    <div class="chip" id="chipTax" title="Rome's tax this generation, and how many Roman patrols it pays for."><div class="ico">🏛️</div><div class="meta"><div class="l">Tax Due</div><div class="v" id="uiTax">-</div><div class="d" id="uiTaxD"></div></div></div>
+    <div class="chip bad" id="chipRaid" title="Invaders coming this generation. More come every generation."><div class="ico">⚔️</div><div class="meta"><div class="l">Invaders</div><div class="v" id="uiRaid">0</div><div class="d" id="uiRaidD"></div></div></div>
   </div>
 </div>
 <div class="stage">
   <canvas id="cv"></canvas>
+</div>
+<div id="genCard" class="gencard hidden" role="status" aria-live="polite">
+  <div class="gc-last" id="gcLast"></div>
+  <div class="gc-year" id="gcYear"></div>
+  <div class="gc-title" id="gcTitle"></div>
+  <div class="gc-text" id="gcText"></div>
+  <div class="gc-effect" id="gcEffect"></div>
+  <div class="gc-first" id="gcFirst"></div>
+  <div class="gc-hint">tap to close</div>
 </div>
 <div class="joy" id="joy">
   <div class="joy-knob" id="joyKnob"></div>
   <div class="joy-label">MOVE</div>
 </div>
 <div class="map-ui">
+  <button class="mini-btn txt" id="btnSpeed" title="Wave speed">1×</button>
   <button class="mini-btn" id="btnZoomIn" title="Zoom in">＋</button>
   <button class="mini-btn" id="btnZoomOut" title="Zoom out">−</button>
   <button class="mini-btn" id="btnRecenter" title="Recenter">◎</button>
@@ -456,45 +596,48 @@
 <div class="controls-wrapper">
   <div class="controls" id="controls">
     <div class="controls-top">
-      <div class="panel-title"><div class="sel" id="selText">BUILD: GARUM VATS</div></div>
+      <div class="panel-title">
+        <div class="sel" id="selText">BUILD: GARUM VATS</div>
+        <div class="selhint" id="selHint"></div>
+      </div>
       <button class="toggle" id="btnToggle">Hide ▾</button>
     </div>
     <div class="controls-body">
       <div class="col">
         <div class="btn-scroll">
           <div class="btn-grid">
-            <button id="bImport" class="big" onclick="importGrain()">
-              <div class="top"><span class="ico">🚢</span><span class="name">Grain</span></div>
+            <button id="bImport" class="big" title="Buy grain from a merchant cart (I)">
+              <div class="top"><span class="ico">🚢</span><span class="name">Import Grain</span></div>
               <div class="sub" id="subImport">10g → 25 Fd</div>
             </button>
-            <button id="bSellFood" class="big" onclick="sellFood()">
+            <button id="bSellFood" class="big" title="Sell 10 food for gold">
               <div class="top"><span class="ico">🧺</span><span class="name">Sell Food</span></div>
-              <div class="sub" id="subSell">10 Fd → 4g</div>
+              <div class="sub" id="subSell">10 Fd → 5g</div>
             </button>
-            <button id="bGarum" class="big" onclick="setSel('garum')">
+            <button id="bGarum" class="big" data-mode="garum" title="Garum Vats: merchants buy the garum for gold. Its workers eat 4 food each generation.">
               <span class="keyhint">1</span>
               <div class="top"><span class="ico">🏺</span><span class="name">Garum Vats</span></div>
-              <div class="sub">Cost: 30g</div>
+              <div class="sub" id="subGarum">30g</div>
             </button>
-            <button id="bFarm" class="big" onclick="setSel('farm')">
+            <button id="bFarm" class="big" data-mode="farm" title="Farm: grows 14 food each generation.">
               <span class="keyhint">2</span>
               <div class="top"><span class="ico">🌾</span><span class="name">Farm</span></div>
-              <div class="sub">Cost: 20g</div>
+              <div class="sub" id="subFarm">20g or 20 Fd</div>
             </button>
-            <button id="bSoldSoldier" class="big" onclick="setSel('soldier')">
+            <button id="bSoldier" class="big" data-mode="soldier" title="Soldier: your own loyal fighter. He guards the area around where you place him. Eats 3 food each generation.">
               <span class="keyhint">3</span>
-              <div class="top"><span class="ico">⚔️</span><span class="name">Unit</span></div>
-              <div class="sub" id="subUnit">25g (or 30 Fd)</div>
+              <div class="top"><span class="ico">⚔️</span><span class="name">Soldier</span></div>
+              <div class="sub" id="subUnit">25g or 25 Fd</div>
             </button>
-            <button id="bWall" class="big" onclick="setSel('wall')">
+            <button id="bWall" class="big" data-mode="wall" title="Wall: blocks invaders until they break through.">
               <span class="keyhint">4</span>
               <div class="top"><span class="ico">🧱</span><span class="name">Wall</span></div>
-              <div class="sub" id="subWall">8g (or 10 Fd)</div>
+              <div class="sub" id="subWall">8g or 8 Fd</div>
             </button>
-            <button id="bClear" class="big" onclick="setSel('clear')" style="border-color: rgba(248,113,113,0.35)">
-              <span class="keyhint">Esc</span>
+            <button id="bClear" class="big wide" data-mode="clear" title="Clear: tear down a building or dismiss a soldier. Torn-down garum vats give timber for walls.">
+              <span class="keyhint">5</span>
               <div class="top"><span class="ico">❌</span><span class="name">Clear</span></div>
-              <div class="sub">Remove</div>
+              <div class="sub">Tear down</div>
             </button>
           </div>
         </div>
@@ -502,9 +645,9 @@
       <div class="col">
         <div class="log-area" id="logBox"></div>
         <div class="actions">
-          <button id="btnPay" class="act pay" onclick="chooseTax('pay')">Pay Tax</button>
-          <button id="btnRefuse" class="act refuse" onclick="chooseTax('refuse')">Refuse</button>
-          <button id="btnNext" class="act next row2" onclick="nextPhase()">START WAVE (Spc)</button>
+          <button id="btnPay" class="act pay" title="Pay Rome's tax (P)"><span>Pay Tax</span><span class="as" id="subPay"></span></button>
+          <button id="btnRefuse" class="act refuse" title="Refuse Rome's tax (R)"><span>Refuse</span><span class="as" id="subRefuse"></span></button>
+          <button id="btnNext" class="act next row2"><span id="nextLabel">START WAVE</span> <span class="kh" id="spaceHint">(Space)</span></button>
         </div>
       </div>
     </div>
@@ -513,857 +656,1950 @@
 <div id="pop" class="pop"></div>
 <script>
 (() => {
-  const CANVAS = document.getElementById('cv');
-  const CTX = CANVAS.getContext('2d');
-  const GRID_SIZE = 20;
-  const TILE_SIZE = 32;
-  const WORLD_W = GRID_SIZE * TILE_SIZE;
-  const WORLD_H = GRID_SIZE * TILE_SIZE;
-  let cam = { x: WORLD_W/2, y: WORLD_H/2, scale: 1.6 };
-  let gameActive = false;
-  let round = 1;
-  let phase = 'build';
-  let gold = 120;
-  let food = 60;
-  let taxChoice = null; // 'pay' | 'refuse'
-  let prevTax = 'pay';
-  let grid = [];
-  // Player starts near the fort so the fort can occupy center safely
-  let player = {gx:9, gy:10, hp:5, isPlayer:true};
-  let soldiers = [];
-  let enemies = [];
-  let buildMode = 'garum';
-  const PRICES_G = { farm:20, garum:30, wall:8, soldier:25 };
-  const PRICES_F = { wall:10, soldier:30 };
-  const PROD = { farm:14 };
-  const IMPORT_YIELD = 25;
-  const UPKEEP_FOOD = 3;
-  const UNIT_HP = 3;
-  const DMG = 1;
-  const TICK_MS = 520;
-  const MAX_WAVE_TICKS = 160;
-  const MOVE_MS = 120;
-  let waveInt = null;
-  let moveInt = null;
-  // Fort
-  const FORT = { gx:10, gy:10, range: 7, cd: 0, cdTicks: 2, dmg: 1 };
-  let arrows = []; // simple visual lines {x1,y1,x2,y2,ttl}
-  
-  // KEYBOARD STATE
-  const keys = { w:false, a:false, s:false, d:false };
+  'use strict';
 
-  const UI = {
-    food: document.getElementById('uiFood'),
-    gold: document.getElementById('uiGold'),
-    garum: document.getElementById('uiGarum'),
-    health: document.getElementById('uiHealth'),
-    tax: document.getElementById('uiTax'),
-    round: document.getElementById('uiRound'),
-    log: document.getElementById('logBox'),
-    pop: document.getElementById('pop'),
-    badge: document.getElementById('phaseBadge'),
-    selText: document.getElementById('selText'),
-    chipHealth: document.getElementById('chipHealth'),
-    btnToggle: document.getElementById('btnToggle'),
-    controls: document.getElementById('controls'),
-    btnPay: document.getElementById('btnPay'),
-    btnRefuse: document.getElementById('btnRefuse'),
-    joy: document.getElementById('joy'),
-    joyKnob: document.getElementById('joyKnob'),
-    sub: {
-      import: document.getElementById('subImport'),
-      sell: document.getElementById('subSell'),
-      unit: document.getElementById('subUnit'),
-      wall: document.getElementById('subWall'),
-    }
+  /* =====================================================================
+     PROVINCIA — From Empire to Manor
+     The thesis: the fall of the Western Roman Empire was an economic
+     unraveling, not just a military defeat. While the roads were safe,
+     specializing (garum for gold, gold for grain) made you rich. As
+     merchants stopped coming and Rome stopped protecting you, the logical
+     move became self-sufficiency: farms, walls and your own soldiers.
+     ===================================================================== */
+
+  // ---------- Map ----------
+  const N = 20;                 // the province is N x N tiles
+  const TS = 32;                // tile size in world pixels
+  const WORLD = N * TS;
+  const ROAD_Y = 11;            // the Roman road runs west-east along this row
+  const FORT = { gx:10, gy:10, range:7, cdTicks:2 };
+  const LAST_GEN = 12;
+
+  // ---------- History: one entry per generation ----------
+  const ERA = [ null,
+    { year:110, title:'The Pax Romana',
+      text:'Emperor Trajan rules the Roman Empire at its height. Legions guard the borders and the roads, so merchants travel safely.',
+      effect:'Merchants will buy all the garum you can make, and Rome protects you cheaply.' },
+    { year:140, title:'A Golden Age',
+      text:'Under Emperor Antoninus Pius the empire is mostly at peace. Grain ships from Egypt feed its cities.',
+      effect:'Specializing pays: sell garum, buy grain.' },
+    { year:170, title:'Plague and War',
+      text:'A terrible plague kills millions of Romans. Germanic tribes cross the Danube River and invade Italy.',
+      effect:'Invaders are growing bolder.' },
+    { year:212, title:'Everyone Pays',
+      text:'Emperor Caracalla makes every free man a Roman citizen. A historian of the time said the real reason was to collect more taxes.',
+      effect:'Rome’s taxes keep rising.' },
+    { year:235, title:'The Crisis Begins',
+      text:'Generals fight each other for the throne — more than 20 emperors in 50 years. Armies leave the frontier to fight these civil wars.',
+      effect:'Rome sends fewer soldiers, and fewer merchants travel. Invaders now come from the east and west too — right down the road.' },
+    { year:260, title:'The Emperor Is Captured',
+      text:'Persia captures Emperor Valerian. To pay its soldiers, Rome mixes cheap metal into its silver coins, so every coin is worth less.',
+      effect:'Prices in gold are rising. Food keeps its value.' },
+    { year:301, title:'Price Controls Fail',
+      text:'Emperor Diocletian sets maximum prices to stop inflation. Merchants hide their goods instead of selling at a loss.',
+      effect:'Fewer merchants come, and imported grain costs more.' },
+    { year:330, title:'A New Capital',
+      text:'Emperor Constantine builds a new capital, Constantinople, far to the east. The empire’s wealth and attention shift east with it.',
+      effect:'Rome sends even fewer soldiers to the West.' },
+    { year:378, title:'Disaster at Adrianople',
+      text:'The Goths destroy a Roman army and kill Emperor Valens. Rome can no longer keep invaders out.',
+      effect:'Invaders now come from every direction.' },
+    { year:410, title:'Rome Is Sacked',
+      text:'The Visigoths loot the city of Rome itself. The emperor tells the cities of Britain to defend themselves.',
+      effect:'Almost no merchants dare to use the roads.' },
+    { year:439, title:'The Grain Ships Stop',
+      text:'The Vandals capture Carthage in North Africa and cut off the grain ships that fed Italy.',
+      effect:'This is the last generation you can import grain.' },
+    { year:476, title:'The Last Emperor',
+      text:'The last Western emperor, Romulus Augustulus, is removed from power. No one replaces him.',
+      effect:'No ships. No merchants. No Rome. Survive the final raid.' },
+  ];
+
+  // ---------- Economy tables (index = generation) ----------
+  //                    gen:  1    2    3    4    5    6    7    8    9   10   11   12
+  const TRADE    = [0,  100,  95,  88,  78,  66,  52,  40,  30,  20,  12,   5,   0]; // % of your garum merchants still come to buy
+  const GARUM_P  = [0,   20,  20,  19,  18,  16,  14,  12,  10,   8,   6,   4,   0]; // gold a merchant pays per vat
+  const INFL     = [0,    1,   1,   1,   1,   1, 1.4, 1.7, 2.0, 2.3, 2.6, 3.0, 3.0]; // debased coins: gold prices rise
+  const TAX      = [0,   12,  14,  16,  18,  21,  24,  28,  32,  36,  40,  45,  50]; // Rome demands more...
+  const PATROLS  = [0,    6,   6,   6,   5,   5,   4,   3,   3,   2,   2,   1,   0]; // ...and sends fewer soldiers
+  const INVADERS = [0,    2,   3,   3,   4,   5,   5,   6,   6,   7,   8,   8,   9]; // more invaders every generation
+
+  const BASE_GOLD = { garum:30, farm:20, soldier:25, wall:8 };   // multiplied by INFL
+  const FOOD_COST = { farm:20, soldier:25, wall:8 };             // food keeps its value (no garum vats for food)
+  const FARM_FOOD = 14;
+  const EAT = { household:4, vat:4, soldier:3 };
+  const IMPORT_FOOD = 25;
+  const BUILDING_HP = { farm:3, garum:3, wall:5, ruin:1 };
+  const TIMBER = { garum:2, ruin:2, wall:1 };                    // salvage from tearing things down
+  const UNIT_HP = 3, MY_HP = 4, LORD_HP = 6, LORD_SIGHT = 3;   // your well-fed soldiers are a little tougher
+  const TICK_MS = 520, MOVE_MS = 120, ATTACK_CD = 2, MAX_WAVE_TICKS = 150;
+  const CART_CAP = 3, CART_SPEED = 2.2, LOAD_S = 0.55, CART_HP = 2;
+  const GUARD_R = 5;             // your soldiers guard the area around where you placed them
+  const RAID_FEAR = 5;           // each raided cart scares off merchants: -5% trade health next generation
+  const ZOOM_MIN = 0.6, ZOOM_MAX = 4;
+  const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+  const SIDE_NAME = { N:'north', E:'east', W:'west', S:'south' };
+
+  const MODE_LABEL = { garum:'GARUM VATS', farm:'FARM', soldier:'SOLDIER', wall:'WALL', clear:'CLEAR' };
+  const MODE_HINT = {
+    garum:'Merchants buy its garum for gold. Its workers eat 4 food.',
+    farm:'Grows 14 food every generation. Can’t go on the road.',
+    soldier:'Guards the area where you place him, and can strike over a wall he stands behind. Eats 3 food.',
+    wall:'Blocks invaders until they break it. A wall on the road blocks merchants too.',
+    clear:'Tear down a building or dismiss a soldier. Garum vats give timber for 2 walls.',
   };
-  function syncLayoutVars(){
-    const controlsH = UI.controls ? UI.controls.getBoundingClientRect().height : 220;
-    document.documentElement.style.setProperty('--controlsNow', controlsH + 'px');
+
+  // ---------- DOM ----------
+  const $ = id => document.getElementById(id);
+  const CANVAS = $('cv');
+  const CTX = CANVAS.getContext('2d');
+  const UI = {
+    food:$('uiFood'), foodD:$('uiFoodD'), gold:$('uiGold'), goldD:$('uiGoldD'),
+    garum:$('uiGarum'), garumD:$('uiGarumD'), health:$('uiHealth'), healthD:$('uiHealthD'),
+    tax:$('uiTax'), taxD:$('uiTaxD'), raid:$('uiRaid'), raidD:$('uiRaidD'),
+    chipHealth:$('chipHealth'), chipFood:$('chipFood'), chipGold:$('chipGold'),
+    round:$('uiRound'), year:$('uiYear'), log:$('logBox'), pop:$('pop'),
+    badge:$('phaseBadge'), role:$('roleBadge'), selText:$('selText'), selHint:$('selHint'),
+    btnToggle:$('btnToggle'), controls:$('controls'),
+    btnPay:$('btnPay'), btnRefuse:$('btnRefuse'), btnNext:$('btnNext'), nextLabel:$('nextLabel'), spaceHint:$('spaceHint'),
+    subPay:$('subPay'), subRefuse:$('subRefuse'),
+    bImport:$('bImport'), bSell:$('bSellFood'),
+    sub:{ import:$('subImport'), sell:$('subSell'), garum:$('subGarum'), farm:$('subFarm'), unit:$('subUnit'), wall:$('subWall') },
+    joy:$('joy'), joyKnob:$('joyKnob'),
+    overlay:$('overlay'), btnStart:$('btnStart'),
+    genCard:$('genCard'), gcLast:$('gcLast'), gcYear:$('gcYear'), gcTitle:$('gcTitle'), gcText:$('gcText'), gcEffect:$('gcEffect'), gcFirst:$('gcFirst'),
+    endOverlay:$('endOverlay'),
+  };
+
+  // ---------- State ----------
+  let G = null;
+  const cam = { x: WORLD/2, y: WORLD/2, scale: 1.4 };
+  const vis = { l:-1e9, r:1e9, t:-1e9, b:1e9 };   // world-space area on screen (for skipping off-screen drawing)
+  function onScreen(x, y, m){ m = m || 0; return x >= vis.l - m && x <= vis.r + m && y >= vis.t - m && y <= vis.b + m; }
+  const view = { w: 800, h: 600, cy: 300, dpr: 1 };
+  const keys = { w:false, a:false, s:false, d:false };
+  let hoverTile = null;
+  const isTouch = ('ontouchstart' in window) && !window.matchMedia('(pointer: fine)').matches;
+  let genCardTimer = null;
+
+  function freshState(){
+    return {
+      gen:1, phase:'build', gold:120, food:60, timber:0,
+      taxChoice:null, lastTax:null, firstRefuseGen:null, raidPenalty:0,
+      grid: Array.from({length:N}, () => Array(N).fill(null)),
+      player:{ gx:9, gy:10, hp:LORD_HP, rx:9*TS, ry:10*TS, flash:0 },
+      soldiers:[], enemies:[], departing:[],
+      carts:[], amphorae:[], arrows:[], floaters:[], smokes:[],
+      buildMode:'garum', speed:1,
+      waveTicks:0, tickAcc:0, moveAcc:MOVE_MS, fortCd:0, lordCd:0,
+      yr:null, lastYear:null, history:[],
+      stats:{ maxGold:120, maxGoldGen:1, vatsBuilt:0, vatsCleared:0, farmsBuilt:0, wallsBuilt:0,
+              soldiersHired:0, carts:0, cartsRaided:0, lastCartGen:0, taxPaid:0, gensPaid:0,
+              patrols:0, garumGold:0, famines:0, vatsAbandoned:0 },
+      started:false, over:false, paused:false, outcome:null, nextId:1,
+    };
+  }
+
+  // ---------- Small helpers ----------
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const plural = (n, word, many) => `${n} ${n === 1 ? word : (many || word + 's')}`;
+  function genIdx(){ return clamp(G.gen, 1, LAST_GEN); }
+  function era(){ return ERA[genIdx()]; }
+  function tradeHealth(){ return Math.max(0, TRADE[genIdx()] - (G.raidPenalty || 0)); }
+  function garumPrice(){ return GARUM_P[genIdx()]; }
+  function inflation(){ return INFL[genIdx()]; }
+  function taxDue(){ return TAX[genIdx()]; }
+  function patrolCap(gen){ return PATROLS[clamp(gen == null ? G.gen : gen, 1, LAST_GEN + 1)] || 0; }
+  function invaderCount(){ return INVADERS[genIdx()]; }
+  function goldCost(type){ return Math.round(BASE_GOLD[type] * inflation()); }
+  function importCost(){
+    const th = tradeHealth();
+    if(th <= 0) return null;
+    return Math.round(10 * inflation() * (1 + (100 - th) / 200));
+  }
+  function sellRate(){ const th = tradeHealth(); return th > 0 ? Math.round(2 + th / 100 * 3) : 0; }
+  function invaderSides(gen){
+    gen = gen || G.gen;
+    if(gen <= 4) return ['N'];
+    if(gen <= 8) return ['N','E','W'];
+    return ['N','E','W','S'];
+  }
+  function sidesText(sides){
+    if(sides.length === 4) return 'every direction';
+    const names = sides.map(s => SIDE_NAME[s]);
+    if(names.length === 1) return 'the ' + names[0];
+    return 'the ' + names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+  function hash(n){ const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function inBounds(x,y){ return x>=0 && y>=0 && x<N && y<N; }
+  function cellAt(x,y){ return inBounds(x,y) ? G.grid[y][x] : null; }
+  function blocks(x,y){ const c = G.grid[y][x]; return !!c && (c.type === 'wall' || c.type === 'fort'); }
+  function forEachCell(fn){ for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const c = G.grid[y][x]; if(c) fn(c,x,y); } }
+  function countType(t){ let n = 0; forEachCell(c => { if(c.type === t) n++; }); return n; }
+  function cellsOf(t){ const out = []; forEachCell((c,x,y) => { if(c.type === t) out.push({ cell:c, gx:x, gy:y }); }); return out; }
+  function myCount(){ let n = 0; for(const s of G.soldiers) if(s.type === 'yours') n++; return n; }
+  function romanCount(){ let n = 0; for(const s of G.soldiers) if(s.type === 'roman') n++; return n; }
+  function unitAt(x,y){
+    for(const u of G.soldiers) if(u.gx === x && u.gy === y) return u;
+    for(const u of G.enemies) if(u.gx === x && u.gy === y) return u;
+    return null;
+  }
+  function isOccupied(x,y){ return (G.player.gx === x && G.player.gy === y) || !!unitAt(x,y); }
+  function isIndependent(){ return G.lastTax === 'refuse'; }
+  function yearOf(gen){ return ERA[clamp(gen, 1, LAST_GEN)].year; }
+  function mkUnit(type, gx, gy){
+    const hp = type === 'yours' ? MY_HP : UNIT_HP;
+    return { id:G.nextId++, type, gx, gy, hp, maxHp:hp, cd:0, rx:gx*TS, ry:gy*TS, flash:0 };
+  }
+  function trackGold(){
+    if(G.gold > G.stats.maxGold){ G.stats.maxGold = G.gold; G.stats.maxGoldGen = G.gen; }
+  }
+
+  // ---------- Projections shown in the UI ----------
+  function foodEaten(){ return EAT.household + countType('garum') * EAT.vat + myCount() * EAT.soldier; }
+  function foodNet(){ return countType('farm') * FARM_FOOD - foodEaten(); }
+  function firstRoadWallX(){
+    for(let x=0;x<N;x++){ const c = G.grid[ROAD_Y][x]; if(c && c.type === 'wall') return x; }
+    return N;
+  }
+  // Which vats will merchants buy from this generation?
+  function merchantPlan(){
+    const vats = cellsOf('garum');
+    const price = garumPrice();
+    const want = price > 0 ? Math.round(vats.length * tradeHealth() / 100) : 0;
+    const wallX = firstRoadWallX();
+    const reachable = vats.filter(v => v.gx < wallX);
+    reachable.sort((a,b) => (Math.abs(a.gy-ROAD_Y) - Math.abs(b.gy-ROAD_Y)) || (a.gx - b.gx));
+    const served = reachable.slice(0, want);
+    return { vats, want, served, wallBlocks: served.length < want };
+  }
+
+  // ---------- Layout ----------
+  function measureView(){
+    const w = window.innerWidth, h = window.innerHeight;
+    const statsEl = document.querySelector('.stats-container');
+    const top = statsEl ? statsEl.getBoundingClientRect().bottom : 106;
+    const bottom = UI.controls ? UI.controls.getBoundingClientRect().top : h - 232;
+    view.w = w; view.h = h;
+    view.top = top; view.bottom = bottom;
+    view.cy = top + Math.max(80, bottom - top) / 2;
+    document.documentElement.style.setProperty('--controlsNow', Math.max(0, h - bottom) + 'px');
   }
   function resize(){
-    const stage = document.querySelector('.stage');
-    CANVAS.width = stage.clientWidth;
-    CANVAS.height = stage.clientHeight;
-    CTX.imageSmoothingEnabled = false;
-    syncLayoutVars();
+    view.dpr = Math.min(2, window.devicePixelRatio || 1);
+    CANVAS.width = Math.round(window.innerWidth * view.dpr);
+    CANVAS.height = Math.round(window.innerHeight * view.dpr);
+    measureView();
   }
-  function floatAtEl(el, text, kind="good"){
+  function fitZoom(){
+    measureView();
+    const visH = Math.max(120, view.bottom - view.top);
+    const s = Math.min(visH / (11 * TS), view.w / (10.5 * TS));
+    cam.scale = clamp(s, 0.75, 2.2);
+  }
+  function screenToTile(sx, sy){
+    const wx = (sx - view.w/2) / cam.scale + cam.x;
+    const wy = (sy - view.cy) / cam.scale + cam.y;
+    return { gx: Math.floor(wx / TS), gy: Math.floor(wy / TS) };
+  }
+
+  // ---------- Feedback ----------
+  function popup(text, type){
+    const p = UI.pop;
+    p.textContent = text;
+    p.style.opacity = 1;
+    p.style.color = (type === 'good') ? 'var(--green)' : (type === 'bad') ? 'var(--red)' : 'var(--amber)';
+    clearTimeout(popup.t);
+    popup.t = setTimeout(() => { p.style.opacity = 0; }, 1300);
+  }
+  function log(msg, type){
+    const div = document.createElement('div');
+    div.className = 'log-line ' + (type || '');
+    div.textContent = `[G${G.gen}] ${msg}`;
+    UI.log.appendChild(div);
+    while(UI.log.childNodes.length > 120) UI.log.removeChild(UI.log.firstChild);
+    UI.log.scrollTop = UI.log.scrollHeight;
+  }
+  function floatAtEl(el, text, kind){
     if(!el) return;
     const r = el.getBoundingClientRect();
-    const x = r.left + r.width/2;
-    const y = r.top + 8;
     const d = document.createElement('div');
-    d.className = `floatnum ${kind}`;
+    d.className = `floatnum ${kind || 'good'}`;
     d.textContent = text;
-    d.style.left = x + 'px';
-    d.style.top = y + 'px';
+    d.style.left = (r.left + r.width/2) + 'px';
+    d.style.top = (r.top + 8) + 'px';
     document.body.appendChild(d);
-    requestAnimationFrame(() => {
-      d.style.opacity = '1';
-      d.style.transform = 'translate(-50%, -6px)';
-    });
-    setTimeout(() => {
-      d.style.opacity = '0';
-      d.style.transform = 'translate(-50%, -26px)';
-    }, 450);
-    setTimeout(() => d.remove(), 900);
+    requestAnimationFrame(() => { d.style.opacity = '1'; d.style.transform = 'translate(-50%, -6px)'; });
+    setTimeout(() => { d.style.opacity = '0'; d.style.transform = 'translate(-50%, -26px)'; }, 450);
+    setTimeout(() => d.remove(), 950);
   }
   function floatGold(delta){
     if(!delta) return;
-    const el = document.getElementById('chipGold');
-    const sign = delta >= 0 ? "+" : "−";
-    floatAtEl(el, `${sign}${Math.abs(Math.round(delta))}g`, delta>=0 ? "good" : "bad");
+    floatAtEl(UI.chipGold, `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta))}g`, delta >= 0 ? 'good' : 'bad');
   }
   function floatFood(delta){
     if(!delta) return;
-    const el = document.getElementById('chipFood');
-    const sign = delta >= 0 ? "+" : "−";
-    floatAtEl(el, `${sign}${Math.abs(Math.round(delta))} Fd`, delta>=0 ? "good" : "bad");
+    floatAtEl(UI.chipFood, `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta))} Fd`, delta >= 0 ? 'good' : 'bad');
   }
-  // Economy curves
-  function getTradeHealth(){
-    if(round >= 12) return 0;
-    return Math.max(0, Math.floor(100 - (round * 8)));
+  function addFloater(x, y, text, color){ G.floaters.push({ x, y, text, color, t:0, life:1.4 }); }
+  function addSmoke(x, y){ G.smokes.push({ x, y, t:0, life:1.4 }); }
+
+  // ---------- Setup ----------
+  function placeBuilding(type, gx, gy){ G.grid[gy][gx] = { type, hp:BUILDING_HP[type], maxHp:BUILDING_HP[type], flash:0 }; }
+  function setupMap(){
+    G.grid[FORT.gy][FORT.gx] = { type:'fort', hp:999, maxHp:999 };
+    placeBuilding('garum', 12, 10);
+    placeBuilding('farm', 8, 10);
+    const s0 = mkUnit('yours', 10, 9);
+    s0.post = { gx:10, gy:9 };
+    G.soldiers.push(s0);
   }
-  function getGarumPrice(){
-    if(round >= 10) return 0;
-    return Math.max(2, Math.floor(22 - (round * 2.2)));
-  }
-  function getFoodPriceGold(){
-    const th = getTradeHealth();
-    const cost = Math.round(10 + ( (100 - th) / 100 ) * 12);
-    return Math.max(10, cost);
-  }
-  function getSellFoodRate(){
-    const th = getTradeHealth();
-    const g = Math.round(2 + (th/100) * 3);
-    return Math.max(2, Math.min(5, g));
-  }
-  function getTaxDue(){
-    return Math.round(10 + round*2 + Math.floor(round/3));
-  }
-  // Roman cap +2 through Gen 10
-  function getRomanCap(gen){
-    let base;
-    if(gen <= 4) base = 6;
-    else if(gen === 5) base = 4;
-    else if(gen === 6) base = 3;
-    else if(gen === 7 || gen === 8) base = 2;
-    else if(gen === 9 || gen === 10) base = 1;
-    else base = 0;
-    if(gen <= 10) base += 2; 
-    return base;
-  }
-  function updatePriceText(){
-    const importCost = getFoodPriceGold();
-    UI.sub.import.textContent = `${importCost}g → ${IMPORT_YIELD} Fd`;
-    const sellRate = getSellFoodRate();
-    UI.sub.sell.textContent = `10 Fd → ${sellRate}g`;
-    UI.sub.unit.textContent = `${PRICES_G.soldier}g (or ${PRICES_F.soldier} Fd)`;
-    UI.sub.wall.textContent = `${PRICES_G.wall}g (or ${PRICES_F.wall} Fd)`;
-  }
-  function px(x,y,s,col){ CTX.fillStyle = col; CTX.fillRect(x,y,s,s); }
-  function drawSoldierSprite(kind, x, y, scale){
-    const P = {
-      metal:'#b7bcc5', black:'#111114', roman:'#c53030', you:'#1f9d55',
-      inv:'#7a4a21', gold:'#fbbf24', white:'#e7e7ea', shadow:'rgba(0,0,0,0.35)'
-    };
-    let coat = kind==='roman' ? P.roman : (kind==='yours' ? P.you : P.inv);
-    const s = scale, ox = x, oy = y;
-    CTX.fillStyle = P.shadow;
-    CTX.fillRect(ox + 1*s, oy + 7*s, 6*s, 1*s);
-    px(ox+1*s, oy+6*s, s, P.black); px(ox+2*s, oy+6*s, s, P.black);
-    px(ox+5*s, oy+6*s, s, P.black); px(ox+6*s, oy+6*s, s, P.black);
-    px(ox+2*s, oy+5*s, s, P.metal); px(ox+5*s, oy+5*s, s, P.metal);
-    for(let dx=2; dx<=5; dx++){
-      px(ox+dx*s, oy+3*s, s, coat);
-      px(ox+dx*s, oy+4*s, s, coat);
-      px(ox+dx*s, oy+4*s, s, P.black);
-    }
-    if(kind==='roman'){
-      for(let dx=2; dx<=5; dx++) px(ox+dx*s, oy+1*s, s, P.roman);
-      px(ox+3*s, oy+0*s, s, P.gold); px(ox+4*s, oy+0*s, s, P.gold);
-    } else if(kind==='yours'){
-      for(let dx=2; dx<=5; dx++) px(ox+dx*s, oy+1*s, s, P.you);
-      px(ox+3*s, oy+0*s, s, P.white); px(ox+4*s, oy+0*s, s, P.white);
-    } else {
-      for(let dx=2; dx<=5; dx++) px(ox+dx*s, oy+1*s, s, '#4b2d14');
-    }
-    if(kind==='roman'){
-      px(ox+7*s, oy+2*s, s, P.metal); px(ox+7*s, oy+3*s, s, P.metal);
-      px(ox+7*s, oy+1*s, s, P.gold);
-    } else {
-      px(ox+0*s, oy+4*s, s, P.metal); px(ox+0*s, oy+5*s, s, P.metal);
-    }
-  }
-  function drawLordSprite(x, y, scale){
-    const s = scale, ox = x, oy = y;
-    const C = {
-      shadow:'rgba(0,0,0,0.35)',
-      boot:'#1a1a1c',
-      tunic:'#2f2f35',
-      cloak:'#b91c1c',
-      cloak2:'#ef4444',
-      skin:'#d8b48a',
-      hair:'#1b1b1d',
-      staff:'#8b5a2b',
-      staffTip:'#fbbf24',
-      metal:'#b7bcc5'
-    };
-    CTX.fillStyle = C.shadow;
-    CTX.fillRect(ox+2*s, oy+11*s, 8*s, 1*s);
-    px(ox+3*s, oy+10*s, s, C.boot);
-    px(ox+4*s, oy+10*s, s, C.boot);
-    px(ox+7*s, oy+10*s, s, C.boot);
-    px(ox+8*s, oy+10*s, s, C.boot);
-    for(let dx=4; dx<=7; dx++){
-      px(ox+dx*s, oy+8*s, s, C.tunic);
-      px(ox+dx*s, oy+9*s, s, C.tunic);
-    }
-    for(let dx=3; dx<=8; dx++) px(ox+dx*s, oy+7*s, s, C.cloak);
-    for(let dx=2; dx<=9; dx++) px(ox+dx*s, oy+6*s, s, C.cloak);
-    px(ox+2*s, oy+5*s, s, C.cloak);
-    px(ox+9*s, oy+5*s, s, C.cloak);
-    px(ox+4*s, oy+6*s, s, C.cloak2);
-    px(ox+7*s, oy+6*s, s, C.cloak2);
-    for(let dx=4; dx<=7; dx++){
-      px(ox+dx*s, oy+5*s, s, C.tunic);
-      px(ox+dx*s, oy+4*s, s, C.tunic);
-    }
-    px(ox+5*s, oy+2*s, s, C.skin);
-    px(ox+6*s, oy+2*s, s, C.skin);
-    px(ox+5*s, oy+3*s, s, C.skin);
-    px(ox+6*s, oy+3*s, s, C.skin);
-    px(ox+5*s, oy+1*s, s, C.hair);
-    px(ox+6*s, oy+1*s, s, C.hair);
-    px(ox+4*s, oy+2*s, s, C.hair);
-    px(ox+7*s, oy+2*s, s, C.hair);
-    for(let dy=2; dy<=10; dy++) px(ox+1*s, oy+dy*s, s, C.staff);
-    px(ox+1*s, oy+1*s, s, C.staffTip);
-    px(ox+4*s, oy+5*s, s, C.metal);
-  }
-  function init(){
-    resize();
-    window.addEventListener('resize', resize);
-    grid = Array(GRID_SIZE).fill(null).map(()=>Array(GRID_SIZE).fill(null));
-    // Central fort (occupies center)
-    grid[FORT.gy][FORT.gx] = { type:'fort', hp: 999 };
-    // Starter economy tiles
-    addBuilding(12, 10, 'garum');
-    addBuilding(8, 10, 'farm');
-    soldiers.push({gx:10, gy:11, hp:UNIT_HP, type:'yours', isRoman:false});
-    setSel('garum');
+  function startGame(){
+    G = freshState();
+    setupMap();
+    UI.log.innerHTML = '';
+    UI.endOverlay.classList.add('hidden');
+    UI.overlay.classList.add('hidden');
+    G.started = true;
+    cam.x = G.player.gx*TS + TS/2; cam.y = G.player.gy*TS + TS/2;
+    fitZoom();
+    setMode('garum');
+    log('You are the Governor. The fort guards the heart of your province.', 'blue');
+    log('Merchant carts buy garum along the Roman road. Rome’s legions keep that road safe — as long as you pay.', 'blue');
+    logEra();
+    showGenCard();
     updateUI();
-    log("Gov: The fort holds the heart of the province.", "blue");
-    moveInt = setInterval(stepPlayer, MOVE_MS);
-    requestAnimationFrame(loop);
   }
-  document.getElementById('btnStart').onclick = () => {
-    document.getElementById('overlay').style.display = 'none';
-    gameActive = true;
-    init();
-  };
-  UI.btnToggle.onclick = () => {
+  function logEra(){
+    const e = era();
+    log(`${e.year} AD — ${e.title}. ${e.effect}`, 'era');
+  }
+
+  // ---------- Generation card ----------
+  function addSpan(parent, text, cls){
+    const s = document.createElement('span');
+    if(cls) s.className = cls;
+    s.textContent = text;
+    parent.appendChild(s);
+  }
+  function showGenCard(){
+    const e = era();
+    const L = G.lastYear;
+    UI.gcLast.innerHTML = '';
+    UI.gcLast.style.display = L ? '' : 'none';
+    if(L){
+      addSpan(UI.gcLast, 'Last generation: ');
+      if(L.vats > 0){
+        addSpan(UI.gcLast, `\u{1F3FA} +${L.garumGold}g`, 'gold');
+        addSpan(UI.gcLast, ` from garum (${L.sold} of ${plural(L.vats, 'vat')} sold)`);
+      } else addSpan(UI.gcLast, '\u{1F3FA} no garum');
+      addSpan(UI.gcLast, ' · ');
+      addSpan(UI.gcLast, `\u{1F33E} +${L.harvest}`, 'good');
+      addSpan(UI.gcLast, ' food grown · ');
+      addSpan(UI.gcLast, `\u{1F37D}️ −${L.eaten}`, 'bad');
+      addSpan(UI.gcLast, ' food eaten');
+      if(L.raided) { addSpan(UI.gcLast, ' · '); addSpan(UI.gcLast, `\u{1F525} ${plural(L.raided, 'cart')} raided (−${G.raidPenalty}% trade)`, 'bad'); }
+      if(L.famine) { addSpan(UI.gcLast, ' · '); addSpan(UI.gcLast, 'FAMINE', 'bad'); }
+    }
+    UI.gcYear.textContent = `Generation ${G.gen} of ${LAST_GEN} · ${e.year} AD`;
+    UI.gcTitle.textContent = e.title;
+    UI.gcText.textContent = e.text;
+    UI.gcEffect.textContent = e.effect;
+    const tip = G.gen === 1
+      ? 'First steps: build a few Garum Vats (best right by the road), choose Pay Tax, then press START WAVE.'
+      : stewardTip();
+    UI.gcFirst.style.display = tip ? '' : 'none';
+    UI.gcFirst.textContent = tip ? (G.gen === 1 ? tip : 'Your steward: “' + tip + '”') : '';
+    UI.genCard.classList.remove('hidden');
+    clearTimeout(genCardTimer);
+    genCardTimer = setTimeout(hideGenCard, G.gen === 1 ? 16000 : 11000);
+  }
+  // One short piece of advice that spells out cause and effect for the current situation
+  function stewardTip(){
+    const L = G.lastYear;
+    if(!L) return null;
+    const unsold = L.vats - L.sold;
+    const vats = countType('garum');
+    if(L.famine) return 'Your people went hungry. Farms keep feeding you even when no ships or merchants come.';
+    if(importCost() == null && foodNet() < 0) return 'No grain ships will ever come again. Only your own fields can feed your people now.';
+    if(G.gold < taxDue() && romanCount() > 0) return `We can’t afford Rome’s ${taxDue()}g tax. Sell food to raise gold — or refuse, and Rome’s soldiers here will loot us.`;
+    if(unsold >= 2 && vats > 0) return `Merchants left ${unsold} vats’ garum unsold, but those workers still eat. Tearing a vat down (Clear) gives timber for 2 walls.`;
+    if(G.gen >= 9 && countType('wall') < 6) return 'Invaders now come from every side. Walls and soldiers around your farms will keep your food safe.';
+    if(L.raided) return 'Raiders are attacking merchants on the road. Fewer will come — can you still count on trade?';
+    return null;
+  }
+  function hideGenCard(){ UI.genCard.classList.add('hidden'); clearTimeout(genCardTimer); }
+  UI.genCard.addEventListener('click', hideGenCard);
+
+  // ---------- Build actions ----------
+  function setMode(type){
+    if(!G) return;
+    G.buildMode = type;
+    UI.selText.textContent = (type === 'clear' ? 'TOOL: ' : 'BUILD: ') + MODE_LABEL[type];
+    UI.selHint.textContent = MODE_HINT[type];
+    document.querySelectorAll('button.big[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === type));
+  }
+  function checkPlace(mode, gx, gy){
+    if(!inBounds(gx, gy)) return { ok:false, why:'' };
+    const cell = G.grid[gy][gx];
+    if(cell && cell.type === 'fort') return { ok:false, why:'The fort stands here.' };
+    if(mode === 'clear'){
+      if(cell) return { ok:true };
+      const u = unitAt(gx, gy);
+      if(u && u.type === 'yours') return { ok:true };
+      return { ok:false, why:'Nothing to clear here.' };
+    }
+    if(mode === 'soldier'){
+      if(cell && cell.type === 'wall') return { ok:false, why:'A wall is in the way.' };
+      if(isOccupied(gx, gy)) return { ok:false, why:'Someone is standing there.' };
+      return { ok:true };
+    }
+    if(cell) return { ok:false, why:'Something is already built here.' };
+    if(isOccupied(gx, gy)) return { ok:false, why:'Someone is standing there.' };
+    if(gy === ROAD_Y && mode !== 'wall') return { ok:false, why:'Keep the Roman road clear for merchants.' };
+    return { ok:true };
+  }
+  function costText(type){
+    const g = goldCost(type);
+    if(type === 'garum') return `${g}g`;
+    if(type === 'wall' && G.timber > 0) return `\u{1FAB5} ${G.timber} free (timber)`;
+    return `${g}g or ${FOOD_COST[type]} Fd`;
+  }
+  function pay(type){
+    if(type === 'wall' && G.timber > 0){ G.timber--; return { paid:'timber' }; }
+    const g = goldCost(type), f = FOOD_COST[type];
+    const goldOk = G.gold >= g;
+    const foodOk = f != null && G.food >= f;
+    // Unless you plan to refuse, keep enough gold for Rome's tax when food can pay instead
+    const reserve = G.taxChoice === 'refuse' ? 0 : taxDue();
+    if(goldOk && (G.gold - g >= reserve || !foodOk)){ G.gold -= g; floatGold(-g); return { paid:'gold', amount:g }; }
+    if(foodOk){ G.food -= f; floatFood(-f); return { paid:'food', amount:f, kept: goldOk }; }
+    return null;
+  }
+  function paidText(p){
+    if(p.paid === 'timber') return 'salvaged timber';
+    if(p.paid === 'gold') return `−${p.amount}g`;
+    return `−${p.amount} Food${p.kept ? ', gold kept for the tax' : ''}`;
+  }
+  function handleTileClick(gx, gy){
+    if(!G.started || G.over) return false;
+    if(G.phase !== 'build'){ popup('Wait until the wave is over', 'warn'); return false; }
+    if(!inBounds(gx, gy)) return false;
+    const mode = G.buildMode;
+    const chk = checkPlace(mode, gx, gy);
+    if(!chk.ok){ if(chk.why) popup(chk.why, 'bad'); return false; }
+    const cell = G.grid[gy][gx];
+    if(mode === 'clear'){
+      if(cell){
+        const t = cell.type;
+        G.grid[gy][gx] = null;
+        const timber = TIMBER[t] || 0;
+        G.timber += timber;
+        addSmoke(gx*TS + TS/2, gy*TS + TS/2);
+        if(t === 'garum'){
+          G.stats.vatsCleared++;
+          log(`Tore down a garum vat. Its timber and stone will build ${plural(timber, 'wall')}.`, 'warn');
+          popup(`Torn down: +${timber} timber`, 'warn');
+        } else if(t === 'ruin'){
+          log(`Cleared an abandoned vat (+${timber} timber for walls).`, 'warn');
+          popup(`Cleared: +${timber} timber`, 'warn');
+        } else if(t === 'wall'){
+          popup('Wall taken down: +1 timber', 'warn');
+        } else popup('Cleared', 'warn');
+      } else {
+        const u = unitAt(gx, gy);
+        G.soldiers = G.soldiers.filter(s => s !== u);
+        log('Dismissed a soldier — one less mouth to feed.', 'warn');
+        popup('Soldier dismissed', 'warn');
+      }
+      updateUI();
+      return true;
+    }
+    if(mode === 'garum' && G.gold < goldCost('garum')){ popup(`Need ${goldCost('garum')}g`, 'bad'); return false; }
+    const p = pay(mode);
+    if(!p){ popup("Can't afford that", 'bad'); return false; }
+    if(mode === 'soldier'){
+      const u = mkUnit('yours', gx, gy);
+      u.post = { gx, gy };
+      G.soldiers.push(u);
+      G.stats.soldiersHired++;
+      popup('Soldier hired', 'good');
+      log(`Hired a soldier (${paidText(p)}). He eats ${EAT.soldier} food each generation.`, 'good');
+    } else {
+      placeBuilding(mode, gx, gy);
+      if(mode === 'garum') G.stats.vatsBuilt++;
+      if(mode === 'farm') G.stats.farmsBuilt++;
+      if(mode === 'wall') G.stats.wallsBuilt++;
+      popup('Built', 'good');
+      const name = mode === 'garum' ? 'a garum vat' : 'a ' + mode;
+      log(`Built ${name} (${paidText(p)}).`, 'good');
+      if(mode === 'wall' && gy === ROAD_Y) log('You walled off the Roman road. Merchant carts cannot pass this point.', 'warn');
+    }
+    updateUI();
+    return true;
+  }
+
+  function importGrain(){
+    if(!G.started || G.over) return;
+    if(G.phase !== 'build'){ popup('Only between waves', 'warn'); return; }
+    const cost = importCost();
+    if(cost == null){ popup('No grain ships come anymore', 'bad'); return; }
+    if(G.gold < cost){ popup(`Need ${cost}g`, 'bad'); return; }
+    G.gold -= cost; G.food += IMPORT_FOOD;
+    floatGold(-cost); floatFood(+IMPORT_FOOD);
+    spawnGrainCart();
+    popup(`+${IMPORT_FOOD} Food`, 'good');
+    log(`Imported grain: −${cost}g, +${IMPORT_FOOD} Food.`, 'blue');
+    updateUI();
+  }
+  function sellFood(){
+    if(!G.started || G.over) return;
+    if(G.phase !== 'build'){ popup('Only between waves', 'warn'); return; }
+    const rate = sellRate();
+    if(rate <= 0){ popup('No merchants left to buy food', 'bad'); return; }
+    if(G.food < 10){ popup('Need 10 Food', 'bad'); return; }
+    G.food -= 10; G.gold += rate; trackGold();
+    floatFood(-10); floatGold(+rate);
+    popup(`+${rate}g`, 'good');
+    log(`Sold food: −10 Food, +${rate}g.`, 'blue');
+    updateUI();
+  }
+  function chooseTax(choice){
+    if(!G.started || G.over || G.phase !== 'build') return;
+    const due = taxDue();
+    if(choice === 'pay'){
+      if(G.gold < due){
+        G.taxChoice = null;
+        popup(`Need ${due}g for the tax`, 'bad');
+        log(`Rome demands ${due}g. You don’t have enough gold.`, 'bad');
+        updateUI();
+        return;
+      }
+      G.taxChoice = 'pay';
+      const cap = patrolCap();
+      log(cap > 0
+        ? `You will pay ${due}g. Rome promises to keep ${plural(cap, 'patrol')} in your province.`
+        : `You will pay ${due}g — but Rome has no soldiers left to send.`, cap > 0 ? 'good' : 'warn');
+    } else {
+      G.taxChoice = 'refuse';
+      const r = romanCount();
+      log(r > 0
+        ? `You will refuse. The ${plural(r, 'Roman soldier')} here will turn against you and loot your estate!`
+        : 'You will refuse Rome’s tax and keep your gold.', 'warn');
+    }
+    updateUI();
+  }
+
+  // ---------- The wave: invaders, Roman patrols, merchant carts ----------
+  function startWave(){
+    if(!G.started || G.over || G.phase !== 'build') return;
+    if(!G.taxChoice){
+      popup('First choose: Pay Tax or Refuse', 'bad');
+      [UI.btnPay, UI.btnRefuse].forEach(b => { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); });
+      return;
+    }
+    const due = taxDue();
+    if(G.taxChoice === 'pay'){
+      if(G.gold < due){ G.taxChoice = null; popup(`Need ${due}g for the tax`, 'bad'); updateUI(); return; }
+      G.gold -= due; floatGold(-due);
+      G.stats.taxPaid += due; G.stats.gensPaid++;
+      log(`Paid ${due}g in tax to Rome.`, 'warn');
+    }
+    hideGenCard();
+    G.phase = 'wave';
+    G.lastTax = G.taxChoice;
+    G.yr = { garumGold:0, sold:0, vats:countType('garum'), planned:0, carts:0, raided:0, lost:0,
+             invaders:0, romansSent:0, turned:0, plunderGold:0, plunderFood:0,
+             tax:G.taxChoice, taxAmount:G.taxChoice === 'pay' ? due : 0 };
+    if(G.taxChoice === 'refuse'){
+      if(G.firstRefuseGen == null) G.firstRefuseGen = G.gen;
+      turnRomans();
+    } else dispatchRomans();
+    spawnInvaders();
+    planMerchants();
+    G.waveTicks = 0; G.tickAcc = 0; G.fortCd = 0;
+    updateUI();
+  }
+
+  function freeTileNear(x0, y0){
+    // nearest open, unoccupied tile to (x0,y0), searching outward
+    const seen = new Uint8Array(N*N);
+    const q = [[clamp(x0,0,N-1), clamp(y0,0,N-1)]];
+    seen[q[0][1]*N + q[0][0]] = 1;
+    while(q.length){
+      const [x,y] = q.shift();
+      if(!blocks(x,y) && !isOccupied(x,y)) return { gx:x, gy:y };
+      for(const [dx,dy] of DIRS){
+        const nx = x+dx, ny = y+dy;
+        if(!inBounds(nx,ny) || seen[ny*N+nx]) continue;
+        seen[ny*N+nx] = 1; q.push([nx,ny]);
+      }
+    }
+    return null;
+  }
+  function dispatchRomans(){
+    const cap = patrolCap();
+    const have = romanCount();
+    const need = Math.max(0, cap - have);
+    if(cap <= 0){ log('Rome took your gold — and sent no one. It has no soldiers left to send.', 'bad'); return; }
+    if(need === 0){ log(`${plural(have, 'Roman patrol')} still guard your province.`, 'blue'); return; }
+    let sent = 0;
+    for(let i=0;i<need;i++){
+      const t = freeTileNear(0, ROAD_Y);
+      if(!t) break;
+      const u = mkUnit('roman', t.gx, t.gy);
+      u.rx = (t.gx - 2 - i) * TS;  // they march in from the road to Rome
+      G.soldiers.push(u);
+      sent++;
+    }
+    G.stats.patrols += sent;
+    G.yr.romansSent = sent;
+    log(`Rome sends ${plural(sent, 'patrol')} marching down the road (${cap} promised).`, 'blue');
+  }
+  function turnRomans(){
+    const kept = [];
+    let n = 0;
+    for(const s of G.soldiers){
+      if(s.type === 'roman'){
+        s.type = 'turncoat'; s.cd = 1; s.flash = 1; s.looter = true;
+        G.enemies.push(s);
+        addFloater(s.gx*TS + TS/2, s.gy*TS, '!', '#f87171');
+        n++;
+      } else kept.push(s);
+    }
+    G.soldiers = kept;
+    G.yr.turned = n;
+    if(n) log(`You refused Rome’s tax. Unpaid, ${plural(n, 'Roman soldier')} turn on you — each will plunder your stores, then march home!`, 'bad');
+    else log('You refused Rome’s tax. There are no Roman soldiers here to punish you.', 'warn');
+  }
+  function edgePoint(side){
+    const r = (Math.random() * N) | 0;
+    if(side === 'N') return { gx:r, gy:0 };
+    if(side === 'S') return { gx:r, gy:N-1 };
+    if(side === 'W') return { gx:0, gy:r };
+    return { gx:N-1, gy:r };
+  }
+  function spawnInvaders(){
+    const n = invaderCount();
+    const sides = invaderSides();
+    const start = (Math.random() * sides.length) | 0;
+    let made = 0;
+    for(let i=0;i<n;i++){
+      const side = sides[(start + i) % sides.length];
+      let p = null;
+      for(let tries=0; tries<40 && !p; tries++){
+        const c = edgePoint(side);
+        if(!blocks(c.gx, c.gy) && !isOccupied(c.gx, c.gy)) p = c;
+      }
+      if(!p) continue;
+      const e = mkUnit('invader', p.gx, p.gy);
+      e.bandit = (side === 'W' || side === 'E');   // raiders who come along the road hunt merchant carts
+      // they walk in from beyond the border
+      if(side === 'N') e.ry -= 2*TS; else if(side === 'S') e.ry += 2*TS;
+      else if(side === 'W') e.rx -= 2*TS; else e.rx += 2*TS;
+      G.enemies.push(e);
+      made++;
+    }
+    G.yr.invaders = made;
+    log(`${plural(made, 'invader')} cross into your province from ${sidesText(sides)}!`, 'bad');
+  }
+  function planMerchants(){
+    const plan = merchantPlan();
+    for(const v of plan.vats) v.cell.unsold = true;
+    if(!plan.vats.length) return;
+    if(!plan.served.length){
+      log(plan.want > 0
+        ? 'Your wall blocks the road. No merchant cart can reach your garum.'
+        : 'No merchants came for your garum this generation. The road is empty.', 'bad');
+      return;
+    }
+    for(const v of plan.served) v.cell.unsold = false;
+    const served = plan.served.slice().sort((a,b) => a.gx - b.gx || a.gy - b.gy);
+    const groups = [];
+    for(let i=0;i<served.length;i+=CART_CAP) groups.push(served.slice(i, i+CART_CAP));
+    groups.reverse(); // the cart going farthest leads
+    groups.forEach((g, i) => {
+      G.carts.push({ id:G.nextId++, kind:'merchant', x:-2.5 - i*1.5, dir:1, state:'in',
+        stops:g.map(v => ({ gx:v.gx, gy:v.gy, paid:false })), stop:0, wait:0, cargo:0,
+        hp:CART_HP, maxHp:CART_HP, flash:0, dead:false, done:false });
+    });
+    G.yr.planned = served.length;
+    G.yr.carts = groups.length;
+    G.stats.carts += groups.length;
+    G.stats.lastCartGen = G.gen;
+    const unsold = plan.vats.length - served.length;
+    log(`${plural(groups.length, 'merchant cart')} on the road to buy garum from ${served.length} of your ${plural(plan.vats.length, 'vat')}.`, 'blue');
+    if(unsold > 0 && plan.wallBlocks) log('Your wall on the road keeps merchants from some of your vats.', 'warn');
+    else if(unsold > 0) log(`${plural(unsold, 'vat')} will find no buyer — too few merchants travel now.`, 'warn');
+  }
+  function spawnGrainCart(){
+    const waiting = G.carts.filter(c => c.kind === 'grain' && c.state === 'in').length;
+    const wallX = firstRoadWallX();
+    G.carts.push({ id:G.nextId++, kind:'grain', x:-1.6 - waiting*1.4, dir:1, state:'in',
+      target: Math.min(FORT.gx, wallX - 1) < 0 ? -0.7 : Math.min(FORT.gx, wallX - 1),
+      cargo:3, wait:0, hp:1, maxHp:1, flash:0, dead:false, done:false });
+  }
+
+  // ---------- Pathfinding (breadth-first distance fields) ----------
+  function distanceField(sources, wallsOpen){
+    const dist = new Int16Array(N*N).fill(-1);
+    const qx = new Int16Array(N*N), qy = new Int16Array(N*N);
+    let h = 0, t = 0;
+    for(const [x,y] of sources){
+      if(!inBounds(x,y)) continue;
+      const i = y*N + x;
+      if(dist[i] !== -1) continue;
+      dist[i] = 0; qx[t] = x; qy[t] = y; t++;
+    }
+    while(h < t){
+      const x = qx[h], y = qy[h]; h++;
+      const d = dist[y*N + x];
+      for(const [dx,dy] of DIRS){
+        const nx = x+dx, ny = y+dy;
+        if(!inBounds(nx,ny)) continue;
+        const ni = ny*N + nx;
+        if(dist[ni] !== -1) continue;
+        if(wallsOpen ? (nx === FORT.gx && ny === FORT.gy) : blocks(nx,ny)) continue;
+        dist[ni] = d + 1; qx[t] = nx; qy[t] = ny; t++;
+      }
+    }
+    return dist;
+  }
+  function buildOcc(){
+    const occ = new Uint8Array(N*N);
+    const mark = u => { if(inBounds(u.gx,u.gy)) occ[u.gy*N + u.gx]++; };
+    G.soldiers.forEach(mark); G.enemies.forEach(mark); mark(G.player);
+    return occ;
+  }
+  function stepToward(u, dist, occ, leash){
+    const here = dist[u.gy*N + u.gx];
+    if(here <= 0) return false;            // unreachable (-1), or already at a target (0)
+    const opts = [];
+    for(const [dx,dy] of DIRS){
+      const nx = u.gx+dx, ny = u.gy+dy;
+      if(!inBounds(nx,ny) || blocks(nx,ny)) continue;
+      if(leash && Math.abs(nx - leash.gx) + Math.abs(ny - leash.gy) > GUARD_R) continue;
+      const ni = ny*N + nx;
+      if(occ[ni]) continue;
+      const d = dist[ni];
+      if(d >= 0 && d < here) opts.push([nx,ny]);
+    }
+    if(!opts.length) return false;
+    const [nx,ny] = opts[(Math.random()*opts.length) | 0];
+    occ[u.gy*N + u.gx]--; occ[ny*N + nx]++;
+    u.gx = nx; u.gy = ny;
+    return true;
+  }
+
+  // ---------- Combat ----------
+  function damage(u, n){ u.hp -= n; u.flash = 1; }
+  function fortFire(){
+    if(G.fortCd > 0) G.fortCd--;
+    if(G.fortCd !== 0) return;
+    let best = null, bd = 1e9;
+    for(const e of G.enemies){
+      if(e.hp <= 0) continue;
+      const d = Math.abs(e.gx - FORT.gx) + Math.abs(e.gy - FORT.gy);
+      if(d > FORT.range) continue;
+      // the fort's archers cover the lord first
+      const nearLord = Math.abs(e.gx - G.player.gx) + Math.abs(e.gy - G.player.gy) <= 1;
+      const score = d - (nearLord ? 100 : 0);
+      if(score < bd){ bd = score; best = e; }
+    }
+    if(!best) return;
+    damage(best, 1);
+    G.arrows.push({ x1:FORT.gx*TS + 16, y1:FORT.gy*TS + 4, x2:best.gx*TS + 16, y2:best.gy*TS + 16, t:0 });
+    G.fortCd = FORT.cdTicks;
+  }
+  function enemyTargets(){
+    const T = [];
+    // (the lord is handled separately: invaders only chase him when they can see him)
+    for(const s of G.soldiers) T.push({ gx:s.gx, gy:s.gy, kind:'unit', ref:s, pri:0 });
+    for(const c of G.carts){
+      if(c.kind !== 'merchant' || c.dead || c.done) continue;
+      const gx = Math.round(c.x);
+      if(gx < 0 || gx >= N) continue;
+      T.push({ gx, gy:ROAD_Y, kind:'cart', ref:c, pri:1 });
+    }
+    forEachCell((c,x,y) => {
+      if(c.type === 'fort' || c.type === 'ruin') return;
+      T.push({ gx:x, gy:y, kind:'building', ref:c, pri: c.type === 'wall' ? 3 : 2 });
+    });
+    return T;
+  }
+  function tileIndex(list){
+    const m = new Map();
+    for(const t of list){
+      const k = t.gy*N + t.gx;
+      let a = m.get(k);
+      if(!a){ a = []; m.set(k, a); }
+      a.push(t);
+    }
+    return m;
+  }
+  function adjacentFrom(u, index, includeSelf){
+    let best = null;
+    const spots = includeSelf ? [[0,0], ...DIRS] : DIRS;
+    for(const [dx,dy] of spots){
+      const x = u.gx+dx, y = u.gy+dy;
+      if(!inBounds(x,y)) continue;
+      const list = index.get(y*N + x);
+      if(!list) continue;
+      for(const t of list){
+        const r = t.ref || t;
+        if(r.hp <= 0 || r.dead) continue;
+        if(!best || (t.pri || 0) < (best.pri || 0)) best = t;
+      }
+    }
+    return best;
+  }
+  // A soldier standing right behind a wall can strike an invader on the other side of it
+  function overWall(s, foes){
+    for(const [dx,dy] of DIRS){
+      const wx = s.gx + dx, wy = s.gy + dy, fx = s.gx + 2*dx, fy = s.gy + 2*dy;
+      if(!inBounds(fx, fy)) continue;
+      const w = G.grid[wy][wx];
+      if(!w || w.type !== 'wall') continue;
+      const list = foes.get(fy*N + fx);
+      if(list) for(const t of list) if(t.ref.hp > 0) return t;
+    }
+    return null;
+  }
+  function strike(e, t){
+    if(t.kind === 'player'){
+      G.player.hp -= 1; G.player.flash = 1;
+      popup('Your lord is wounded!', 'bad');
+      if(G.player.hp <= 0) defeat('slain');
+    } else if(t.kind === 'unit'){
+      damage(t.ref, 1);
+    } else if(t.kind === 'cart'){
+      damage(t.ref, 1);
+      if(t.ref.hp <= 0) raidCart(t.ref);
+      if(e.looter) e.leaving = true;              // a deserter robs the merchant and leaves
+    } else {
+      t.ref.hp -= 1; t.ref.flash = 1;
+      if(e.looter && t.ref.type !== 'wall'){ plunder(e); e.leaving = true; }
+    }
+  }
+  // Unpaid Roman deserters break in, grab what they can from your stores, and go home
+  function plunder(e){
+    const x = e.gx*TS + 16, y = e.gy*TS;
+    if(G.gold >= 5){
+      const n = Math.min(10, G.gold);
+      G.gold -= n; G.yr.plunderGold += n;
+      addFloater(x, y, `−${n}g`, '#f87171'); floatGold(-n);
+    } else if(G.food > 0){
+      const n = Math.min(10, G.food);
+      G.food -= n; G.yr.plunderFood += n;
+      addFloater(x, y, `−${n} Fd`, '#f87171'); floatFood(-n);
+    }
+  }
+  function raidCart(c){
+    if(c.dead) return;
+    c.dead = true; c.deadT = 1.2;
+    addSmoke(c.x*TS + 16, ROAD_Y*TS + 14);
+    G.yr.raided++; G.stats.cartsRaided++;
+    let lost = 0;
+    for(let i=0;i<c.stops.length;i++){
+      const s = c.stops[i];
+      if(s.paid) continue;
+      const cell = cellAt(s.gx, s.gy);
+      if(cell && cell.type === 'garum'){ cell.unsold = true; lost++; }
+    }
+    G.yr.lost += lost;
+    if(lost > 0){
+      log(`Invaders raided a merchant cart on the road! ${plural(lost, 'sale')} lost.`, 'bad');
+      addFloater(c.x*TS + 16, ROAD_Y*TS - 4, 'RAIDED!', '#f87171');
+    } else log('Invaders robbed a merchant cart on its way home.', 'bad');
+  }
+  function pruneDead(){
+    const deadE = G.enemies.filter(e => e.hp <= 0);
+    for(const e of deadE) addSmoke(e.gx*TS + 16, e.gy*TS + 18);
+    if(deadE.length) G.enemies = G.enemies.filter(e => e.hp > 0);
+    const deadS = G.soldiers.filter(s => s.hp <= 0);
+    for(const s of deadS) addSmoke(s.gx*TS + 16, s.gy*TS + 18);
+    if(deadS.length) G.soldiers = G.soldiers.filter(s => s.hp > 0);
+  }
+  function cleanupBuildings(){
+    forEachCell((c,x,y) => {
+      if(c.type === 'fort' || c.hp > 0) return;
+      G.grid[y][x] = null;
+      addSmoke(x*TS + 16, y*TS + 16);
+      if(c.type === 'garum') log('Invaders smashed a garum vat!', 'bad');
+      else if(c.type === 'farm') log('Invaders burned a farm!', 'bad');
+      else if(c.type === 'wall') log('Invaders broke through a wall!', 'bad');
+    });
+  }
+  function waveTick(){
+    G.waveTicks++;
+    for(const u of G.soldiers) if(u.cd > 0) u.cd--;
+    for(const e of G.enemies) if(e.cd > 0) e.cd--;
+    fortFire();
+    pruneDead();
+
+    // Your soldiers and Rome's patrols hunt the nearest invader
+    let occ = buildOcc();
+    if(G.enemies.length){
+      const dE = distanceField(G.enemies.map(e => [e.gx, e.gy]));
+      let dEw = null;   // the same, but as if walls were open: used to take position behind a wall
+      const foes = tileIndex(G.enemies.map(e => ({ gx:e.gx, gy:e.gy, ref:e, pri:0 })));
+      for(const s of shuffle(G.soldiers.slice())){
+        if(s.hp <= 0) continue;
+        const f = adjacentFrom(s, foes, false) || (s.post ? overWall(s, foes) : null);
+        if(f){
+          if(s.cd === 0){ damage(f.ref, 1); if(Math.random() < 0.15) damage(s, 1); s.cd = ATTACK_CD; }
+        } else if(s.post){
+          // Your soldiers guard their post: they fight invaders who come close, then return
+          const near = G.enemies.some(e => Math.abs(e.gx - s.post.gx) + Math.abs(e.gy - s.post.gy) <= GUARD_R + 1);
+          if(near && dE[s.gy*N + s.gx] < 0){
+            if(!dEw) dEw = distanceField(G.enemies.map(e => [e.gx, e.gy]), true);
+            stepToward(s, dEw, occ, s.post);
+          } else if(near) stepToward(s, dE, occ, s.post);
+          else if(s.gx !== s.post.gx || s.gy !== s.post.gy) stepToward(s, distanceField([[s.post.gx, s.post.gy]]), occ);
+        } else stepToward(s, dE, occ);   // Roman patrols roam the whole province
+      }
+      pruneDead();
+    } else {
+      for(const s of G.soldiers){
+        if(s.post && (s.gx !== s.post.gx || s.gy !== s.post.gy)) stepToward(s, distanceField([[s.post.gx, s.post.gy]]), occ);
+      }
+    }
+
+    // Invaders attack whatever is closest: people, carts, buildings
+    occ = buildOcc();
+    const T = enemyTargets();
+    const index = tileIndex(T);
+    const dT = distanceField(T.map(t => [t.gx, t.gy]));
+    const lordT = { gx:G.player.gx, gy:G.player.gy, kind:'player', ref:G.player, pri:0 };
+    const lordIndex = tileIndex([lordT]);
+    const dL = distanceField([[G.player.gx, G.player.gy]]);
+    const cartT = T.filter(t => t.kind === 'cart');
+    const dC = cartT.length ? distanceField(cartT.map(t => [t.gx, t.gy])) : null;
+    const cartIndex = cartT.length ? tileIndex(cartT) : null;
+    const lootT = T.filter(t => t.kind !== 'unit');
+    let dLoot = null, dExit = null;
+    for(const e of shuffle(G.enemies.slice())){
+      if(e.hp <= 0) continue;
+      if(e.leaving){
+        // a looter carries his plunder home, down the road toward Rome
+        if(!dExit) dExit = distanceField([[0, ROAD_Y]]);
+        const here = dExit[e.gy*N + e.gx];
+        if(here < 0 || (here <= 1 && e.gx <= 1)){ e.gone = true; continue; }
+        stepToward(e, dExit, occ);
+        continue;
+      }
+      if(e.looter){
+        let t = adjacentFrom(e, index, true);       // loot what's next to him, or fight back
+        if(t){ if(e.cd === 0){ strike(e, t); e.cd = ATTACK_CD; } continue; }
+        if(!dLoot) dLoot = distanceField(lootT.map(t => [t.gx, t.gy]));
+        if(dLoot[e.gy*N + e.gx] < 0) e.leaving = true; else stepToward(e, dLoot, occ);
+        continue;
+      }
+      let t = (e.bandit && cartIndex) ? adjacentFrom(e, cartIndex, true) : null;
+      if(!t) t = adjacentFrom(e, lordIndex, false);
+      if(!t) t = adjacentFrom(e, index, true);
+      const toLord = dL[e.gy*N + e.gx];
+      if(t){
+        if(e.cd === 0){ strike(e, t); e.cd = ATTACK_CD; }
+        if(G.over) return;
+      } else if(toLord > 0 && toLord <= LORD_SIGHT){
+        stepToward(e, dL, occ);           // they spotted the lord
+      } else if(e.bandit && dC && dC[e.gy*N + e.gx] >= 0 && dC[e.gy*N + e.gx] <= 12){
+        stepToward(e, dC, occ);          // bandits go after the merchant carts
+      } else if(dT[e.gy*N + e.gx] >= 0){
+        stepToward(e, dT, occ);
+      } else stepToward(e, dL, occ);     // nothing left to plunder: they come for the lord
+    }
+    // looters who reached the edge of the province leave with their plunder
+    const gone = G.enemies.filter(e => e.gone && e.hp > 0);
+    if(gone.length){
+      G.enemies = G.enemies.filter(e => !e.gone);
+      for(const e of gone){ e.gx = -2; e.gy = ROAD_Y; e.acc = 0; G.departing.push(e); }
+      log(`${plural(gone.length, 'Roman deserter')} march${gone.length === 1 ? 'es' : ''} off toward Rome with your goods.`, 'warn');
+    }
+    // the lord defends himself
+    if(G.lordCd > 0) G.lordCd--;
+    if(G.lordCd === 0){
+      for(const [dx,dy] of DIRS){
+        const foe = G.enemies.find(e => e.hp > 0 && e.gx === G.player.gx + dx && e.gy === G.player.gy + dy);
+        if(foe){ damage(foe, 1); G.lordCd = ATTACK_CD; break; }
+      }
+    }
+    pruneDead();
+    cleanupBuildings();
+  }
+  function invadersWithdraw(){
+    for(const e of G.enemies) addSmoke(e.gx*TS + 16, e.gy*TS + 18);
+    log(`The last ${plural(G.enemies.length, 'invader')} slip away with their plunder.`, 'warn');
+    G.enemies = [];
+  }
+  function waveFinished(){
+    if(G.enemies.length) return false;
+    if(G.amphorae.length) return false;
+    for(const c of G.carts) if(c.kind === 'merchant' && !c.dead && !c.done) return false;
+    return true;
+  }
+
+  // ---------- Carts ----------
+  function launchAmphora(c, stop){
+    G.amphorae.push({ cart:c, stop, x0:stop.gx*TS + 14, y0:stop.gy*TS + 12, t:0, dur:0.45, price:garumPrice() });
+  }
+  function updateMerchant(c, dt){
+    if(c.state === 'in'){
+      while(c.stop < c.stops.length){
+        const s = c.stops[c.stop];
+        const cell = cellAt(s.gx, s.gy);
+        if(cell && cell.type === 'garum') break;
+        c.stop++;                                    // that vat was destroyed
+      }
+      if(c.stop >= c.stops.length){ c.state = 'out'; c.dir = -1; return; }
+      const tx = c.stops[c.stop].gx;
+      c.x = Math.min(tx, c.x + CART_SPEED * dt);
+      if(c.x >= tx){ c.state = 'loading'; c.wait = LOAD_S; launchAmphora(c, c.stops[c.stop]); }
+    } else if(c.state === 'loading'){
+      c.wait -= dt;
+      if(c.wait <= 0){ c.stop++; c.state = 'in'; }
+    } else if(c.state === 'out'){
+      c.x -= CART_SPEED * 1.15 * dt;
+      if(c.x < -2) c.done = true;
+    }
+  }
+  function updateGrain(c, dt){
+    if(c.state === 'in'){
+      c.x = Math.min(c.target, c.x + CART_SPEED * 1.4 * dt);
+      if(c.x >= c.target){
+        c.state = 'unload'; c.wait = 0.6; c.cargo = 0;
+        addFloater(c.x*TS + 16, ROAD_Y*TS - 2, `+${IMPORT_FOOD} Fd`, '#34d399');
+      }
+    } else if(c.state === 'unload'){
+      c.wait -= dt;
+      if(c.wait <= 0){ c.state = 'out'; c.dir = -1; }
+    } else {
+      c.x -= CART_SPEED * 1.4 * dt;
+      if(c.x < -2) c.done = true;
+    }
+  }
+  function updateCarts(dt){
+    for(const c of G.carts){
+      if(c.dead){ c.deadT -= dt; continue; }
+      if(c.done) continue;
+      if(c.kind === 'merchant') updateMerchant(c, dt); else updateGrain(c, dt);
+    }
+    G.carts = G.carts.filter(c => !c.done && !(c.dead && c.deadT <= 0));
+  }
+  function updateAmphorae(dt){
+    if(!G.amphorae.length) return;
+    let changed = false;
+    for(const a of G.amphorae){
+      a.t += dt;
+      if(a.t < a.dur) continue;
+      a.done = true;
+      if(a.cart.dead) continue;
+      a.cart.cargo++;
+      a.stop.paid = true;
+      G.gold += a.price; trackGold();
+      G.yr.garumGold += a.price; G.yr.sold++;
+      G.stats.garumGold += a.price;
+      addFloater(a.cart.x*TS + 16, ROAD_Y*TS - 2, `+${a.price}g`, '#fbbf24');
+      floatGold(a.price);
+      changed = true;
+    }
+    G.amphorae = G.amphorae.filter(a => !a.done);
+    if(changed) updateUI();
+  }
+  function updateDeparting(dtMs){
+    if(!G.departing.length) return;
+    let field = null;
+    for(const r of G.departing){
+      if(r.fade != null){ r.fade -= dtMs / 700; continue; }
+      r.acc = (r.acc || 0) + dtMs;
+      if(r.acc < 300) continue;
+      r.acc = 0;
+      if(r.gx < 0){ r.fade = 1; continue; }
+      if(!field) field = distanceField([[0, ROAD_Y]]);
+      const here = field[r.gy*N + r.gx];
+      if(here < 0){ r.fade = 1; continue; }
+      if(here <= 1 && r.gx <= 1){ r.gx = -2; r.gy = ROAD_Y; continue; }   // marches off toward Rome
+      let moved = false;
+      for(const [dx,dy] of shuffle(DIRS.slice())){
+        const nx = r.gx+dx, ny = r.gy+dy;
+        if(!inBounds(nx,ny) || blocks(nx,ny)) continue;
+        const d = field[ny*N + nx];
+        if(d >= 0 && d < here){ r.gx = nx; r.gy = ny; moved = true; break; }
+      }
+      if(!moved) r.fade = 1;
+    }
+    G.departing = G.departing.filter(r => r.fade == null || r.fade > 0);
+  }
+
+  // ---------- End of a generation ----------
+  function endYear(){
+    G.phase = 'harvest';
+    const farms = countType('farm'), vats = countType('garum'), mine = myCount();
+    const harvest = farms * FARM_FOOD;
+    const eaten = EAT.household + vats * EAT.vat + mine * EAT.soldier;
+    G.food += harvest - eaten;
+    if(harvest) floatFood(+harvest);
+    setTimeout(() => floatFood(-eaten), 350);
+    const Y = G.yr;
+    log(`— ${era().year} AD summary —`, 'warn');
+    if(Y.plunderGold || Y.plunderFood) log(`Roman deserters plundered ${[Y.plunderGold ? Y.plunderGold + ' gold' : '', Y.plunderFood ? Y.plunderFood + ' food' : ''].filter(Boolean).join(' and ')} from your stores.`, 'bad');
+    if(Y.vats > 0) log(`Garum: merchants bought from ${Y.sold} of ${plural(Y.vats, 'vat')} (+${Y.garumGold}g).`, 'blue');
+    if(farms) log(`Harvest: ${plural(farms, 'farm')} grew +${harvest} Food.`, 'good');
+    log(`Your people ate ${eaten} Food (household ${EAT.household}, garum workers ${vats*EAT.vat}, soldiers ${mine*EAT.soldier}).`, 'warn');
+    let famine = false;
+    if(G.food < 0){
+      famine = true;
+      G.stats.famines++;
+      let deficit = -G.food;
+      G.food = 0;
+      log('FAMINE! There is not enough food for your people.', 'bad');
+      const vatCells = shuffle(cellsOf('garum'));
+      let fled = 0;
+      while(deficit > 0 && vatCells.length){
+        const v = vatCells.pop();
+        v.cell.type = 'ruin'; v.cell.hp = BUILDING_HP.ruin; v.cell.maxHp = BUILDING_HP.ruin; v.cell.unsold = false;
+        deficit -= EAT.vat; fled++;
+      }
+      if(fled){ G.stats.vatsAbandoned += fled; log(`Hungry workers abandoned ${plural(fled, 'garum vat')} to search for food.`, 'bad'); }
+      let deserted = 0;
+      while(deficit > 0){
+        const i = G.soldiers.findIndex(s => s.type === 'yours');
+        if(i < 0) break;
+        G.soldiers.splice(i, 1);
+        deficit -= EAT.soldier; deserted++;
+      }
+      if(deserted) log(`${plural(deserted, 'soldier')} deserted for lack of food.`, 'bad');
+      if(deficit > 0){
+        G.player.hp -= 1;
+        log('Your own household goes hungry. Your lord grows weak (−1 health).', 'bad');
+        if(G.player.hp <= 0){ recordHistory(harvest, eaten, famine); defeat('starved'); return; }
+      }
+      popup('FAMINE!', 'bad');
+    }
+    recordHistory(harvest, eaten, famine);
+    // News of raids travels: fewer merchants risk the road next generation
+    G.raidPenalty = Math.min(20, Y.raided * RAID_FEAR);
+    if(G.raidPenalty) log(`Word of the raids spreads. Fewer merchants will risk the road (−${G.raidPenalty}% trade health).`, 'bad');
+
+    // Rome recalls patrols it can no longer afford to keep here
+    const nextCap = patrolCap(G.gen + 1);
+    const romans = G.soldiers.filter(s => s.type === 'roman');
+    if(romans.length > nextCap){
+      const leaving = romans.slice(0, romans.length - nextCap);
+      G.soldiers = G.soldiers.filter(s => !leaving.includes(s));
+      for(const r of leaving){ r.acc = 0; G.departing.push(r); }
+      log(`Rome recalls ${plural(leaving.length, 'patrol')} to defend Italy. Only ${nextCap} will stay.`, 'warn');
+    }
+    // Everyone rests and repairs between generations
+    G.player.hp = Math.min(LORD_HP, G.player.hp + 2);
+    for(const s of G.soldiers) s.hp = Math.min(s.maxHp, s.hp + 2);
+    forEachCell(c => { if(c.type !== 'fort') c.hp = Math.min(c.maxHp, c.hp + 1); });
+
+    G.gen++;
+    if(G.gen > LAST_GEN){ victory(); return; }
+    G.phase = 'build';
+    G.taxChoice = null;
+    G.waveTicks = 0;
+    logEra();
+    showGenCard();
+    updateUI();
+  }
+  function recordHistory(harvest, eaten, famine){
+    const Y = G.yr;
+    const rec = { gen:G.gen, year:era().year, th:tradeHealth(), price:garumPrice(),
+      garumGold:Y.garumGold, sold:Y.sold, vats:Y.vats, harvest, eaten, gold:G.gold, food:G.food,
+      tax:Y.tax, taxAmount:Y.taxAmount, carts:Y.carts, raided:Y.raided, invaders:Y.invaders, famine,
+      farms:countType('farm'), walls:countType('wall'), soldiers:myCount() };
+    G.history.push(rec);
+    G.lastYear = rec;
+  }
+
+  // ---------- Endings ----------
+  function victory(){ G.over = true; G.outcome = 'survived'; G.phase = 'over'; updateUI(); setTimeout(() => showEnd(), 600); }
+  function defeat(reason){
+    if(G.over) return;
+    G.over = true; G.outcome = reason; G.phase = 'over';
+    popup(reason === 'starved' ? 'Your household has starved' : 'Your lord has fallen!', 'bad');
+    updateUI();
+    setTimeout(() => showEnd(), 1400);
+  }
+  function li(list, icon, html){
+    const item = document.createElement('li');
+    const i = document.createElement('span'); i.className = 'i'; i.textContent = icon;
+    const t = document.createElement('span'); t.innerHTML = html;
+    item.appendChild(i); item.appendChild(t);
+    list.appendChild(item);
+  }
+  function niceMax(v){
+    const steps = [10, 20, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1500, 2000];
+    for(const s of steps) if(v <= s) return s;
+    return Math.ceil(v / 1000) * 1000;
+  }
+  function columnChart(values, color, unit, refuseGen){
+    const W = 300, H = 132, padL = 30, padR = 6, padT = 16, padB = 22;
+    const n = LAST_GEN;
+    const max = niceMax(Math.max(10, ...values));
+    const plotH = H - padT - padB;
+    const slot = (W - padL - padR) / n;
+    const bw = Math.min(14, slot - 6);
+    const y = v => padT + plotH * (1 - v / max);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${unit} per generation">`;
+    if(refuseGen){
+      const x0 = padL + (refuseGen - 1) * slot;
+      s += `<rect x="${x0}" y="${padT}" width="${W - padR - x0}" height="${plotH}" fill="rgba(52,211,153,0.07)"/>`;
+      if(W - padR - x0 >= 64) s += `<text x="${x0 + 3}" y="${padT + 9}" font-size="8.5" fill="#a0a0aa">independent →</text>`;
+    }
+    for(const v of [0, max/2, max]){
+      s += `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="#2c2c33" stroke-width="1"/>`;
+      s += `<text x="${padL - 5}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="#a0a0aa">${v}</text>`;
+    }
+    let peakI = -1, peak = 0;
+    values.forEach((v, i) => { if(v > peak){ peak = v; peakI = i; } });
+    for(let i=0;i<n;i++){
+      const v = values[i];
+      const x = padL + i*slot + (slot - bw)/2;
+      const label = `Generation ${i+1} (${ERA[i+1].year} AD): ${v == null ? 'not reached' : v + ' ' + unit}`;
+      if(v > 0){
+        const h = plotH * v / max, yy = H - padB - h, r = Math.min(4, h, bw/2);
+        s += `<path d="M${x},${H - padB} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + bw - r} Q${x + bw},${yy} ${x + bw},${yy + r} V${H - padB} Z" fill="${color}"/>`;
+      }
+      s += `<rect x="${padL + i*slot}" y="${padT}" width="${slot}" height="${plotH + 4}" fill="transparent"><title>${label}</title></rect>`;
+      if(i % 2 === 0 || n <= 8) s += `<text x="${x + bw/2}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#a0a0aa">${i+1}</text>`;
+    }
+    if(peakI >= 0){
+      const x = padL + peakI*slot + slot/2;
+      s += `<text x="${x}" y="${y(peak) - 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e7e7ea">${peak}</text>`;
+    }
+    s += `<text x="${W - padR}" y="${H - 8}" text-anchor="end" font-size="8.5" fill="#6b6b75">gen</text>`;
+    return s + '</svg>';
+  }
+  function showEnd(){
+    const st = G.stats;
+    const lastGen = Math.min(G.gen, LAST_GEN);
+    const survived = G.outcome === 'survived';
+    const indep = isIndependent();
+    $('endKicker').textContent = survived ? '476 AD · The end of the Western Roman Empire' : `${yearOf(lastGen)} AD · Generation ${lastGen}`;
+    let title, lead;
+    if(survived && indep){
+      title = 'Lord of the Manor';
+      lead = 'Rome is gone, but your manor stands. Your food comes from your own fields, your safety from your own walls and soldiers. You are poor in gold — and the master of your own fate.';
+    } else if(survived){
+      title = 'The Last Loyal Governor';
+      lead = 'Rome is gone, and your manor survived anyway — behind your own walls, fed by your own fields. In the end you paid Rome to protect you, and it sent no one.';
+    } else if(G.outcome === 'starved'){
+      title = 'Your Household Starved';
+      lead = 'Gold is worthless when no one will sell you food. When the merchants stopped coming, your people had nothing to eat.';
+    } else {
+      title = 'Your Estate Has Fallen';
+      lead = 'Invaders overran your estate. With trade gone and Rome too weak to protect you, gold alone could not keep you safe.';
+    }
+    $('endTitle').textContent = title;
+    $('endLead').textContent = lead;
+    const list = $('endStats');
+    list.innerHTML = '';
+    li(list, '\u{1FA99}', `Most gold you ever had: <b>${st.maxGold}</b> (Generation ${st.maxGoldGen}, ${yearOf(st.maxGoldGen)} AD).`);
+    if(G.firstRefuseGen) li(list, '\u{1F3DB}️', `You first refused Rome’s tax in <b>Generation ${G.firstRefuseGen}</b> (${yearOf(G.firstRefuseGen)} AD). You paid ${st.taxPaid}g in taxes in all.`);
+    else li(list, '\u{1F3DB}️', `You paid Rome’s tax every generation: <b>${st.taxPaid}g</b> in all, for ${plural(st.patrols, 'Roman patrol')}.`);
+    if(st.carts > 0){
+      li(list, '\u{1F6D2}', `<b>${plural(st.carts, 'merchant cart')}</b> came to buy your garum${st.cartsRaided ? `; invaders raided ${st.cartsRaided}` : ''}. The last one came in ${yearOf(st.lastCartGen)} AD.`);
+    } else li(list, '\u{1F6D2}', 'No merchant cart ever came for your garum.');
+    li(list, '\u{1F3FA}', `Garum vats: you built ${st.vatsBuilt} and tore down ${st.vatsCleared}${st.vatsAbandoned ? `; hungry workers abandoned ${st.vatsAbandoned}` : ''}. Garum earned you ${st.garumGold}g in all.`);
+    li(list, '\u{1F33E}', `You built ${plural(st.farmsBuilt, 'farm')}, ${plural(st.wallsBuilt, 'wall')} and hired ${plural(st.soldiersHired, 'soldier')}.${st.famines ? ` Your people suffered ${plural(st.famines, 'famine')}.` : ''}`);
+    li(list, '\u{1F3F0}', `Your estate at the end: ${plural(countType('farm'), 'farm')}, ${plural(countType('wall'), 'wall')}, ${plural(myCount(), 'soldier')}, ${Math.floor(G.food)} food and ${Math.floor(G.gold)} gold.`);
+    const gold = [], food = [];
+    for(let g=1; g<=LAST_GEN; g++){
+      const h = G.history.find(r => r.gen === g);
+      gold.push(h ? h.garumGold : 0);
+      food.push(h ? h.harvest : 0);
+    }
+    $('chartGold').innerHTML = columnChart(gold, '#fbbf24', 'gold', G.firstRefuseGen);
+    $('chartFood').innerHTML = columnChart(food, '#34d399', 'food', G.firstRefuseGen);
+    $('chartNote').textContent = G.firstRefuseGen
+      ? 'The shaded part of each chart shows the generations after you first refused Rome’s tax.'
+      : 'Compare the two charts: when did your wealth stop coming from trade and start coming from the land?';
+    const tbl = $('ybyTable');
+    let rows = '<tr><th>Gen</th><th>Year</th><th>Trade</th><th>Garum gold</th><th>Farm food</th><th>Food eaten</th><th>Tax</th></tr>';
+    for(const h of G.history){
+      rows += `<tr><td>${h.gen}</td><td>${h.year} AD</td><td>${h.th}%</td><td>${h.garumGold}</td><td>${h.harvest}</td><td>${h.eaten}${h.famine ? ' ⚠️' : ''}</td><td>${h.tax === 'pay' ? 'Paid ' + h.taxAmount + 'g' : 'Refused'}</td></tr>`;
+    }
+    tbl.innerHTML = rows;
+    UI.endOverlay.classList.remove('hidden');
+    UI.endOverlay.scrollTop = 0;
+  }
+
+  // ---------- UI ----------
+  function setD(el, text, cls){ el.textContent = text; el.className = 'd' + (cls ? ' ' + cls : ''); }
+  function updateUI(){
+    if(!G) return;
+    const th = tradeHealth(), price = garumPrice(), due = taxDue(), cap = patrolCap();
+    UI.food.textContent = Math.floor(G.food);
+    const net = foodNet();
+    setD(UI.foodD, `${net >= 0 ? '+' : '−'}${Math.abs(net)}/gen`, net >= 0 ? 'good' : 'bad');
+    UI.gold.textContent = Math.floor(G.gold);
+    const value = Math.round(100 / inflation());
+    setD(UI.goldD, `coin value ${value}%`, value < 100 ? (value < 50 ? 'bad' : 'warn') : '');
+    UI.garum.textContent = price > 0 ? `${price}g` : '—';
+    setD(UI.garumD, price > 0 ? 'per vat' : 'no buyers', price > 0 ? '' : 'bad');
+    UI.health.textContent = th + '%';
+    UI.health.style.color = th > 40 ? 'var(--green)' : (th > 0 ? 'var(--amber)' : 'var(--red)');
+    UI.chipHealth.className = 'chip ' + (th > 40 ? 'good' : (th > 0 ? 'warn' : 'bad'));
+    const vats = countType('garum');
+    if(G.phase === 'wave' && G.yr) setD(UI.healthD, `${plural(G.yr.carts, 'cart')} came`, '');
+    else if(G.raidPenalty) setD(UI.healthD, `−${G.raidPenalty}% after raids`, 'bad');
+    else if(vats > 0){ const p = merchantPlan(); setD(UI.healthD, `${p.served.length}/${vats} vats will sell`, p.served.length < vats ? 'warn' : 'good'); }
+    else setD(UI.healthD, th > 0 ? 'merchants travel' : 'roads empty', th > 0 ? '' : 'bad');
+    UI.tax.textContent = `${due}g`;
+    UI.tax.style.color = G.taxChoice === 'pay' ? 'var(--green)' : (G.taxChoice === 'refuse' ? 'var(--red)' : '#fff');
+    if(G.phase === 'wave' && G.yr) setD(UI.taxD, G.yr.tax === 'pay' ? 'paid' : 'refused', G.yr.tax === 'pay' ? 'good' : 'bad');
+    else setD(UI.taxD, cap > 0 ? `→ ${plural(cap, 'patrol')}` : '→ no one', cap > 2 ? '' : (cap > 0 ? 'warn' : 'bad'));
+    const sides = invaderSides();
+    if(G.phase === 'wave'){ UI.raid.textContent = `${G.enemies.length} left`; setD(UI.raidD, `of ${G.yr ? G.yr.invaders + G.yr.turned : 0}`, 'bad'); }
+    else { UI.raid.textContent = invaderCount(); setD(UI.raidD, sides.length === 4 ? 'all sides' : 'from ' + sides.join('·'), 'bad'); }
+    UI.round.textContent = Math.min(G.gen, LAST_GEN);
+    UI.year.textContent = `${era().year} AD`;
+
+    // Build buttons
+    const ic = importCost();
+    UI.sub.import.textContent = ic == null ? 'No ships' : `${ic}g → ${IMPORT_FOOD} Fd`;
+    const sr = sellRate();
+    UI.sub.sell.textContent = sr > 0 ? `10 Fd → ${sr}g` : 'No buyers';
+    UI.sub.garum.textContent = costText('garum');
+    UI.sub.farm.textContent = costText('farm');
+    UI.sub.unit.textContent = costText('soldier');
+    UI.sub.wall.textContent = costText('wall');
+    const building = G.phase === 'build' && !G.over;
+    UI.bImport.disabled = !building || ic == null;
+    UI.bSell.disabled = !building || sr <= 0;
+
+    // Tax and wave buttons
+    UI.subPay.textContent = cap > 0 ? `${due}g → ${plural(cap, 'patrol')}` : `${due}g → no one`;
+    const r = romanCount();
+    UI.subRefuse.textContent = r > 0 ? (r === 1 ? '1 Roman loots you' : `${r} Romans loot you`) : 'keep your gold';
+    UI.btnPay.classList.toggle('selected-pay', G.taxChoice === 'pay');
+    UI.btnRefuse.classList.toggle('selected-refuse', G.taxChoice === 'refuse');
+    UI.btnPay.disabled = !building;
+    UI.btnRefuse.disabled = !building;
+    UI.btnNext.disabled = !building || !G.taxChoice;
+    UI.nextLabel.textContent = G.phase === 'wave' ? 'DEFENDING…' : (G.phase === 'over' ? 'THE END' : 'START WAVE');
+    UI.spaceHint.style.display = (G.phase === 'build' && !isTouch) ? '' : 'none';
+
+    // Badges
+    UI.badge.textContent = G.phase === 'wave' ? 'DEFEND' : (G.phase === 'over' ? 'THE END' : 'BUILD');
+    UI.badge.style.color = G.phase === 'wave' ? 'var(--red)' : 'var(--amber)';
+    const indep = isIndependent();
+    UI.role.className = 'badge ' + (indep ? 'role-lord' : 'role-rome');
+    UI.role.textContent = indep ? '\u{1F6E1}️ Lord' : '\u{1F3DB}️ Governor';
+    UI.role.title = indep ? 'You refused Rome’s tax. You rule your own land now.' : 'You are a governor of the Roman Empire.';
+  }
+
+  // ---------- Input ----------
+  UI.btnStart.addEventListener('click', () => {
+    if(G && G.started && !G.over){ UI.overlay.classList.add('hidden'); G.paused = false; return; }
+    startGame();
+  });
+  $('btnHelp').addEventListener('click', () => {
+    if(!G.started || G.over) return;
+    G.paused = true;
+    UI.btnStart.textContent = 'BACK TO THE GAME';
+    UI.overlay.classList.remove('hidden');
+  });
+  $('btnAgain').addEventListener('click', () => { startGame(); });
+  UI.btnToggle.addEventListener('click', () => {
     UI.controls.classList.toggle('collapsed');
-    UI.btnToggle.textContent = UI.controls.classList.contains('collapsed') ? "Show ▴" : "Hide ▾";
-    setTimeout(syncLayoutVars, 250);
-  };
-  const ZOOM_MIN = 0.75;
-  const ZOOM_MAX = 5.0;
-  document.getElementById('btnZoomIn').onclick = () => { cam.scale = Math.min(ZOOM_MAX, cam.scale + 0.5); };
-  document.getElementById('btnZoomOut').onclick = () => { cam.scale = Math.max(ZOOM_MIN, cam.scale - 0.5); };
-  document.getElementById('btnRecenter').onclick = () => { cam.x = player.gx*TILE_SIZE + TILE_SIZE/2; cam.y = player.gy*TILE_SIZE + TILE_SIZE/2; };
-  
-  // KEYBOARD LISTENERS
+    UI.btnToggle.textContent = UI.controls.classList.contains('collapsed') ? 'Show ▴' : 'Hide ▾';
+    setTimeout(measureView, 250);
+  });
+  $('btnZoomIn').addEventListener('click', () => { cam.scale = Math.min(ZOOM_MAX, cam.scale * 1.25); });
+  $('btnZoomOut').addEventListener('click', () => { cam.scale = Math.max(ZOOM_MIN, cam.scale / 1.25); });
+  $('btnRecenter').addEventListener('click', () => { cam.x = G.player.rx + TS/2; cam.y = G.player.ry + TS/2; });
+  $('btnSpeed').addEventListener('click', () => {
+    G.speed = G.speed >= 3 ? 1 : G.speed + 1;
+    $('btnSpeed').textContent = G.speed + '×';
+  });
+  UI.bImport.addEventListener('click', importGrain);
+  UI.bSell.addEventListener('click', sellFood);
+  document.querySelectorAll('button.big[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  UI.btnPay.addEventListener('click', () => chooseTax('pay'));
+  UI.btnRefuse.addEventListener('click', () => chooseTax('refuse'));
+  UI.btnNext.addEventListener('click', startWave);
+
   window.addEventListener('keydown', (e) => {
+    if(!G || !G.started || G.over || G.paused) return;
     const k = e.key.toLowerCase();
-    if(k==='w' || k==='arrowup') { keys.w = true; e.preventDefault(); }
-    if(k==='a' || k==='arrowleft') { keys.a = true; e.preventDefault(); }
-    if(k==='s' || k==='arrowdown') { keys.s = true; e.preventDefault(); }
-    if(k==='d' || k==='arrowright') { keys.d = true; e.preventDefault(); }
-    if(e.key === ' '){ nextPhase(); e.preventDefault(); }
-    if(k==='1') setSel('garum');
-    if(k==='2') setSel('farm');
-    if(k==='3') setSel('soldier');
-    if(k==='4') setSel('wall');
-    if(k==='escape') setSel('clear');
+    if(k === 'w' || k === 'arrowup'){ keys.w = true; e.preventDefault(); }
+    if(k === 'a' || k === 'arrowleft'){ keys.a = true; e.preventDefault(); }
+    if(k === 's' || k === 'arrowdown'){ keys.s = true; e.preventDefault(); }
+    if(k === 'd' || k === 'arrowright'){ keys.d = true; e.preventDefault(); }
+    if(e.key === ' '){ e.preventDefault(); if(!e.repeat) startWave(); }
+    if(e.repeat) return;
+    if(k === '1') setMode('garum');
+    if(k === '2') setMode('farm');
+    if(k === '3') setMode('soldier');
+    if(k === '4') setMode('wall');
+    if(k === '5' || k === 'escape') setMode('clear');
+    if(k === 'p') chooseTax('pay');
+    if(k === 'r') chooseTax('refuse');
+    if(k === 'i') importGrain();
   });
   window.addEventListener('keyup', (e) => {
     const k = e.key.toLowerCase();
-    if(k==='w' || k==='arrowup') keys.w = false;
-    if(k==='a' || k==='arrowleft') keys.a = false;
-    if(k==='s' || k==='arrowdown') keys.s = false;
-    if(k==='d' || k==='arrowright') keys.d = false;
+    if(k === 'w' || k === 'arrowup') keys.w = false;
+    if(k === 'a' || k === 'arrowleft') keys.a = false;
+    if(k === 's' || k === 'arrowdown') keys.s = false;
+    if(k === 'd' || k === 'arrowright') keys.d = false;
+    if(e.key === ' ') e.preventDefault();   // don't let Space also "click" a focused button
   });
+  window.addEventListener('blur', () => { keys.w = keys.a = keys.s = keys.d = false; });
 
-  // Tap-to-build
+  // Tap / click to build
   let tapDown = null;
   CANVAS.addEventListener('pointerdown', (e) => {
-    if(!gameActive) return;
-    tapDown = {x:e.clientX, y:e.clientY};
-    CANVAS.setPointerCapture(e.pointerId);
+    if(!G.started) return;
+    tapDown = { x:e.clientX, y:e.clientY };
+    try{ CANVAS.setPointerCapture(e.pointerId); }catch(_){}
   });
   CANVAS.addEventListener('pointerup', (e) => {
-    if(!gameActive) return;
+    if(!G.started) return;
     try{ CANVAS.releasePointerCapture(e.pointerId); }catch(_){}
     if(!tapDown) return;
-    const dx = e.clientX - tapDown.x, dy = e.clientY - tapDown.y;
+    const moved = Math.abs(e.clientX - tapDown.x) + Math.abs(e.clientY - tapDown.y);
     tapDown = null;
-    if(Math.abs(dx)+Math.abs(dy) > 10) return;
-    const cell = screenToWorld(e.clientX, e.clientY);
-    handleTileClick(cell.gx, cell.gy);
+    if(moved > 10) return;
+    const t = screenToTile(e.clientX, e.clientY);
+    handleTileClick(t.gx, t.gy);
   });
-  function screenToWorld(sx, sy){
-    const cx = CANVAS.width / 2;
-    const cy = CANVAS.height / 2;
-    const wx = (sx - cx) / cam.scale + cam.x;
-    const wy = (sy - cy) / cam.scale + cam.y;
-    return { gx: Math.floor(wx / TILE_SIZE), gy: Math.floor(wy / TILE_SIZE) };
+  CANVAS.addEventListener('pointermove', (e) => {
+    if(e.pointerType !== 'mouse'){ hoverTile = null; return; }
+    hoverTile = screenToTile(e.clientX, e.clientY);
+  });
+  CANVAS.addEventListener('pointerleave', () => { hoverTile = null; });
+  CANVAS.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.scale = clamp(cam.scale * (e.deltaY < 0 ? 1.1 : 1/1.1), ZOOM_MIN, ZOOM_MAX);
+  }, { passive:false });
+
+  // Joystick
+  const joy = { active:false, pid:null, cx:0, cy:0, vx:0, vy:0, max:40, dead:0.18 };
+  function setKnob(dx, dy){ UI.joyKnob.style.transform = `translate(${dx}px, ${dy}px)`; }
+  function updateJoy(x, y){
+    let dx = x - joy.cx, dy = y - joy.cy;
+    const m = Math.hypot(dx, dy);
+    if(m > joy.max){ dx = dx / m * joy.max; dy = dy / m * joy.max; }
+    setKnob(dx, dy);
+    joy.vx = dx / joy.max; joy.vy = dy / joy.max;
   }
-  window.setSel = function(type){
-    buildMode = type;
-    const label = (type === 'garum') ? 'GARUM VATS' : type.toUpperCase();
-    UI.selText.textContent = "BUILD: " + label;
-    document.querySelectorAll('button.big').forEach(b=>b.classList.remove('active'));
-    const map = {garum:'bGarum', farm:'bFarm', wall:'bWall', soldier:'bSoldSoldier', clear:'bClear'};
-    const id = map[type];
-    if(id) document.getElementById(id).classList.add('active');
+  UI.joy.addEventListener('pointerdown', (e) => {
+    if(!G.started) return;
+    joy.active = true; joy.pid = e.pointerId;
+    try{ UI.joy.setPointerCapture(e.pointerId); }catch(_){}
+    const r = UI.joy.getBoundingClientRect();
+    joy.cx = r.left + r.width/2; joy.cy = r.top + r.height/2;
+    updateJoy(e.clientX, e.clientY);
+    e.preventDefault(); e.stopPropagation();
+  });
+  UI.joy.addEventListener('pointermove', (e) => {
+    if(!joy.active || e.pointerId !== joy.pid) return;
+    updateJoy(e.clientX, e.clientY);
+    e.preventDefault();
+  });
+  const joyEnd = (e) => {
+    if(e.pointerId !== joy.pid) return;
+    try{ UI.joy.releasePointerCapture(joy.pid); }catch(_){}
+    joy.active = false; joy.pid = null; joy.vx = joy.vy = 0;
+    setKnob(0, 0);
   };
-  window.importGrain = function(){
-    if(phase !== 'build') return;
-    const th = getTradeHealth();
-    if(th <= 0){ popup("No ships. Trade dead.", "bad"); return; }
-    const cost = getFoodPriceGold();
-    if(gold >= cost){
-      gold -= cost; food += IMPORT_YIELD;
-      floatGold(-cost); floatFood(+IMPORT_YIELD);
-      popup(`+${IMPORT_YIELD} Food`, "good");
-      log(`Imported grain: -${cost}g +${IMPORT_YIELD} Food`, "blue");
-      updateUI();
-    } else popup(`Need ${cost}g`, "bad");
-  };
-  window.sellFood = function(){
-    if(phase !== 'build') return;
-    const rate = getSellFoodRate();
-    if(food >= 10){
-      food -= 10; gold += rate;
-      floatFood(-10); floatGold(+rate);
-      popup(`+${rate}g`, "good");
-      log(`Sold food: -10 Food +${rate}g`, "blue");
-      updateUI();
-    } else popup("Need 10 Food", "bad");
-  };
-  function syncTaxButtonStyles(){
-    UI.btnPay.classList.remove('selected-pay');
-    UI.btnRefuse.classList.remove('selected-refuse');
-    if(taxChoice === 'pay') UI.btnPay.classList.add('selected-pay');
-    if(taxChoice === 'refuse') UI.btnRefuse.classList.add('selected-refuse');
-  }
-  window.chooseTax = function(choice){
-    if(phase !== 'build') return;
-    taxChoice = choice;
-    if(choice === 'pay'){
-      const due = getTaxDue();
-      if(gold < due){
-        taxChoice = null;
-        popup(`Need ${due}g`, "bad");
-        log(`Tax due is ${due}g. Not enough gold.`, "bad");
-        updateUI();
-        return;
-      }
-      const cap = getRomanCap(round);
-      log(`Tax pledged: ${due}g. Rome will maintain up to ${cap} patrols.`, "good");
-    } else {
-      log("Tax refused. Any Romans present will turn raider at wave start.", "warn");
-    }
-    updateUI();
-  };
-  function canAfford(type){
-    if(type === 'garum' || type === 'farm') return (gold >= PRICES_G[type]);
-    if(type === 'wall' || type === 'soldier'){
-      return (gold >= PRICES_G[type]) || (food >= PRICES_F[type]);
-    }
-    return false;
-  }
-  function payFor(type){
-    if(type === 'garum' || type === 'farm'){
-      gold -= PRICES_G[type];
-      return {paid:'gold', amount: PRICES_G[type]};
-    }
-    if(type === 'wall' || type === 'soldier'){
-      if(gold >= PRICES_G[type]){
-        gold -= PRICES_G[type];
-        return {paid:'gold', amount: PRICES_G[type]};
-      }
-      food -= PRICES_F[type];
-      return {paid:'food', amount: PRICES_F[type]};
-    }
-    return {paid:'none', amount:0};
-  }
-  function handleTileClick(gx, gy){
-    if(phase !== 'build') return;
-    if(gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) return;
-    // No building on the fort tile
-    if(gx === FORT.gx && gy === FORT.gy){
-      popup("The fort stands here.", "warn");
-      return;
-    }
-    const cell = grid[gy][gx];
-    if(buildMode === 'clear'){
-      if(cell && cell.type !== 'fort'){
-        grid[gy][gx] = null;
-        popup("Cleared", "warn");
-        updateUI();
-      }
-      return;
-    }
-    if(cell) { popup("Blocked", "bad"); return; }
-    if(gx === player.gx && gy === player.gy) return;
-    if(!canAfford(buildMode)){
-      popup("Can't afford", "bad");
-      return;
-    }
-    const p = payFor(buildMode);
-    if(p.paid === 'gold') floatGold(-p.amount);
-    if(p.paid === 'food') floatFood(-p.amount);
-    if(buildMode === 'soldier'){
-      soldiers.push({gx, gy, hp:UNIT_HP, type:'yours', isRoman:false});
-      popup("Recruited", "good");
-      log(`Recruited (${p.paid==='gold'?('-'+p.amount+'g'):('-'+p.amount+' Food')})`, "good");
-    } else {
-      let hp = 3;
-      if(buildMode === 'wall') hp = 4;
-      grid[gy][gx] = {type:buildMode, hp};
-      popup("Built", "good");
-      log(`Built ${buildMode === 'garum' ? 'garum vats' : buildMode} (${p.paid==='gold'?('-'+p.amount+'g'):('-'+p.amount+' Food')})`, "good");
-    }
-    updateUI();
-  }
-  function addBuilding(gx, gy, type){ grid[gy][gx] = {type, hp:3}; }
-  window.nextPhase = function(){
-    if(phase !== 'build') return;
-    if(waveInt) return;
-    if(!taxChoice){ popup("Pay or Refuse", "bad"); return; }
-    if(taxChoice === 'pay'){
-      const due = getTaxDue();
-      if(gold < due){
-        popup(`Need ${due}g`, "bad");
-        log(`Tax due ${due}g not paid. Choose again.`, "bad");
-        taxChoice = null;
-        updateUI();
-        return;
-      }
-      gold -= due;
-      floatGold(-due);
-      log(`Paid tax: -${due}g`, "warn");
-    }
-    phase = 'wave';
-    UI.badge.textContent = "DEFEND";
-    UI.badge.style.color = "var(--red)";
-    spawnEntities();
-    let waveTicks = 0;
-    waveInt = setInterval(() => {
-      runWaveTick();
-      waveTicks++;
-      if(waveTicks >= MAX_WAVE_TICKS || enemies.length === 0){
-        clearInterval(waveInt);
-        waveInt = null;
-        endWave();
-      }
-    }, TICK_MS);
-  };
-  function spawnEntities(){
-    const base = 3 + Math.floor(round/2);
-    const softCap = Math.max(4, soldiers.filter(s=>s.type==='yours').length + 2);
-    const count = Math.min(base, softCap);
-    for(let i=0; i<count; i++){
-      let pt = getEdgePoint();
-      enemies.push({gx:pt.gx, gy:pt.gy, hp:UNIT_HP, type:'invader'});
-    }
-    if(taxChoice === 'refuse'){
-      let flipped = 0;
-      const kept = [];
-      for(const s of soldiers){
-        if(s.type === 'roman'){
-          enemies.push({gx:s.gx, gy:s.gy, hp:Math.max(1, s.hp), type:'invader'});
-          flipped++;
-        } else kept.push(s);
-      }
-      soldiers = kept;
-      if(flipped > 0) log(`${flipped} Roman patrols turned raider.`, "bad");
-    } else {
-      const cap = getRomanCap(round);
-      const currentRomans = soldiers.filter(s=>s.type==='roman').length;
-      const need = Math.max(0, cap - currentRomans);
-      if(cap <= 0){
-        log("Rome offers only words. No patrols remain in the province.", "warn");
-      } else if(need > 0){
-        for(let i=0; i<need; i++){
-          let pt = getEdgePoint();
-          soldiers.push({gx:pt.gx, gy:pt.gy, hp:UNIT_HP, type:'roman', isRoman:true});
-        }
-        log(`Rome dispatches ${need} patrol(s). Cap this gen: ${cap}.`, "blue");
-      } else {
-        log(`Roman patrols remain (${currentRomans}/${cap}).`, "blue");
-      }
-    }
-    prevTax = taxChoice;
-  }
-  const ATTACK_CD_TICKS = 2;
-  function runWaveTick(){
-    for(const s of soldiers) s.cd = Math.max(0, (s.cd||0) - 1);
-    for(const e of enemies) e.cd = Math.max(0, (e.cd||0) - 1);
-    // Fort auto-fire
-    if(FORT.cd > 0) FORT.cd--;
-    if(FORT.cd === 0){
-      const tgt = getNearest({gx:FORT.gx, gy:FORT.gy}, enemies);
-      if(tgt && dist({gx:FORT.gx, gy:FORT.gy}, tgt) <= FORT.range){
-        tgt.hp -= FORT.dmg;
-        // arrow visual
-        arrows.push({
-          x1: FORT.gx*TILE_SIZE + TILE_SIZE/2,
-          y1: FORT.gy*TILE_SIZE + TILE_SIZE/2,
-          x2: tgt.gx*TILE_SIZE + TILE_SIZE/2,
-          y2: tgt.gy*TILE_SIZE + TILE_SIZE/2,
-          ttl: 10
-        });
-        FORT.cd = FORT.cdTicks;
-      } else {
-        FORT.cd = 1;
-      }
-    }
-    // Soldiers act
-    for(const s of soldiers){
-      const target = getNearest(s, enemies);
-      if(!target) continue;
-      if(dist(s, target) <= 1){
-        if((s.cd||0)===0){ attack(s, target); s.cd = ATTACK_CD_TICKS; }
-      } else moveToward(s, target);
-    }
-    enemies = enemies.filter(e => e.hp > 0);
-    // Enemies act
-    const targets = getAllTargets();
-    for(const e of enemies){
-      const t = getNearest(e, targets);
-      if(!t) continue;
-      if(dist(e, t) <= 1){
-        if((e.cd||0)===0){
-          if(t.isPlayer){
-            player.hp -= DMG;
-            popup("HIT!", "bad");
-            if(player.hp <= 0) gameOver();
-          } else if(t.isUnit){
-            t.ref.hp -= DMG;
-          } else if(t.isBuilding){
-            // fort is a building but effectively indestructible
-            if(t.ref.type !== 'fort') t.ref.hp -= DMG;
-          }
-          e.cd = ATTACK_CD_TICKS;
-        }
-      } else moveToward(e, t);
-    }
-    soldiers = soldiers.filter(s => s.hp > 0);
-    cleanupBuildings();
-  }
-  function endWave(){
-    phase = 'resolve';
-    UI.badge.textContent = "INCOME";
-    UI.badge.style.color = "var(--amber)";
-    let farms = 0, garumVats = 0;
-    for(let y=0; y<GRID_SIZE; y++) for(let x=0; x<GRID_SIZE; x++){
-      if(grid[y][x]?.type === 'farm') farms++;
-      if(grid[y][x]?.type === 'garum') garumVats++;
-    }
-    const incomeFood = farms * PROD.farm;
-    const garumPrice = getGarumPrice();
-    const incomeGold = garumVats * garumPrice;
-    const myCount = soldiers.filter(s=>s.type==='yours').length;
-    const costUpkeep = myCount * UPKEEP_FOOD;
-    food += incomeFood;
-    gold += incomeGold;
-    food -= costUpkeep;
-    if(incomeFood) floatFood(+incomeFood);
-    if(incomeGold) floatGold(+incomeGold);
-    if(costUpkeep) floatFood(-costUpkeep);
-    log(`--- G${round} Summary ---`, "warn");
-    if(garumVats>0) log(`Garum exports: ${garumVats} × ${garumPrice} = +${incomeGold}g`, "blue");
-    if(farms>0) log(`Farm harvest: +${incomeFood} Food`, "good");
-    log(`Upkeep: -${costUpkeep} Food`, costUpkeep>0 ? "warn" : "neutral");
-    if(food < 0){
-      const desert = Math.ceil(Math.abs(food) / 5);
-      log(`Starvation! ${desert} soldiers deserted.`, "bad");
-      const my = soldiers.filter(s => s.type === 'yours');
-      const keep = Math.max(0, my.length - desert);
-      soldiers = soldiers.filter(s => s.type !== 'yours');
-      for(let i=0; i<keep; i++) soldiers.push(my[i]);
-      food = 0;
-    }
-    // Apply next-gen Roman cap (recall excess)
-    const nextCap = getRomanCap(round + 1);
-    const romansNow = soldiers.filter(s=>s.type==='roman').length;
-    if(romansNow > nextCap){
-      const removeN = romansNow - nextCap;
-      let removed = 0;
-      const kept = [];
-      for(const s of soldiers){
-        if(s.type === 'roman' && removed < removeN){ removed++; continue; }
-        kept.push(s);
-      }
-      soldiers = kept;
-      log(`Rome recalls ${removeN} patrol(s). New cap next gen: ${nextCap}.`, "warn");
-    }
-    round++;
-    phase = 'build';
-    taxChoice = null;
-    UI.badge.textContent = "BUILD";
-    UI.badge.style.color = "var(--amber)";
-    updateUI();
-  }
-  function attack(attacker, target){
-    target.hp -= DMG;
-    if(Math.random() < 0.22) attacker.hp -= 1;
-  }
-  function getEdgePoint(){
-    const r = Math.floor(Math.random()*4);
-    if(r===0) return {gx:0, gy:Math.floor(Math.random()*GRID_SIZE)};
-    if(r===1) return {gx:GRID_SIZE-1, gy:Math.floor(Math.random()*GRID_SIZE)};
-    if(r===2) return {gx:Math.floor(Math.random()*GRID_SIZE), gy:0};
-    return {gx:Math.floor(Math.random()*GRID_SIZE), gy:GRID_SIZE-1};
-  }
-  function getNearest(me, list){
-    let nearest = null, minD = 999;
-    for(const o of list){
-      const d = dist(me, o);
-      if(d < minD){ minD = d; nearest = o; }
-    }
-    return nearest;
-  }
-  function getAllTargets(){
-    const t = [{gx:player.gx, gy:player.gy, isPlayer:true, ref:player}];
-    for(const s of soldiers) t.push({gx:s.gx, gy:s.gy, isUnit:true, ref:s});
-    for(let y=0; y<GRID_SIZE; y++) for(let x=0; x<GRID_SIZE; x++){
-      if(grid[y][x]) t.push({gx:x, gy:y, isBuilding:true, ref:grid[y][x]});
-    }
-    return t;
-  }
-  function dist(a, b){ return Math.abs(a.gx - b.gx) + Math.abs(a.gy - b.gy); }
-  function isWall(gx, gy){
-    const c = grid[gy]?.[gx];
-    return c && c.type === 'wall';
-  }
-  function moveToward(u, t){
-    let dx = t.gx - u.gx;
-    let dy = t.gy - u.gy;
-    let tx = u.gx, ty = u.gy;
-    if(Math.abs(dx) > Math.abs(dy)) tx += Math.sign(dx);
-    else ty += Math.sign(dy);
-    if(tx<0 || tx>=GRID_SIZE || ty<0 || ty>=GRID_SIZE) return;
-    if(isWall(tx,ty) || (tx===FORT.gx && ty===FORT.gy)) return;
-    u.gx = tx; u.gy = ty;
-  }
-  function cleanupBuildings(){
-    for(let y=0; y<GRID_SIZE; y++) for(let x=0; x<GRID_SIZE; x++){
-      if(grid[y][x] && grid[y][x].type !== 'fort' && grid[y][x].hp <= 0) grid[y][x] = null;
-    }
-  }
-  function gameOver(){
-    if(waveInt){ clearInterval(waveInt); waveInt = null; }
-    if(moveInt){ clearInterval(moveInt); moveInt = null; }
-    alert("The Estate has fallen.");
-    location.reload();
-  }
-  // ---------- JOYSTICK & KEYBOARD ----------
-  const joy = { active:false, pid:null, cx:0, cy:0, dx:0, dy:0, vx:0, vy:0, max:42, dead:0.18 };
-  function setKnob(dx, dy){
-    UI.joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-  }
-  function joyVector(){
-    // Joystick
-    let jx = 0, jy = 0;
-    const mag = Math.hypot(joy.vx, joy.vy);
-    if(mag >= joy.dead) { jx = joy.vx; jy = joy.vy; }
-    
-    // Keyboard override
+  UI.joy.addEventListener('pointerup', joyEnd);
+  UI.joy.addEventListener('pointercancel', joyEnd);
+
+  function inputVector(){
     let kx = 0, ky = 0;
     if(keys.w) ky = -1;
     if(keys.s) ky = 1;
     if(keys.a) kx = -1;
     if(keys.d) kx = 1;
-    
-    // If keyboard is used, return that, otherwise joystick
-    if(kx !== 0 || ky !== 0) return {x:kx, y:ky};
-    return {x:jx, y:jy};
+    if(kx || ky) return { x:kx, y:ky };
+    if(Math.hypot(joy.vx, joy.vy) >= joy.dead) return { x:joy.vx, y:joy.vy };
+    return null;
   }
-  UI.joy.addEventListener('pointerdown', (e)=>{
-    if(!gameActive) return;
-    joy.active = true;
-    joy.pid = e.pointerId;
-    UI.joy.setPointerCapture(e.pointerId);
-    const r = UI.joy.getBoundingClientRect();
-    joy.cx = r.left + r.width/2;
-    joy.cy = r.top + r.height/2;
-    updateJoy(e.clientX, e.clientY);
-    e.preventDefault();
-    e.stopPropagation();
-  });
-  UI.joy.addEventListener('pointermove', (e)=>{
-    if(!joy.active || e.pointerId !== joy.pid) return;
-    updateJoy(e.clientX, e.clientY);
-    e.preventDefault();
-  });
-  UI.joy.addEventListener('pointerup', (e)=>{
-    if(e.pointerId !== joy.pid) return;
-    try{ UI.joy.releasePointerCapture(joy.pid); }catch(_){}
-    joy.active = false;
-    joy.pid = null;
-    joy.dx = joy.dy = 0;
-    joy.vx = joy.vy = 0;
-    setKnob(0,0);
-    e.preventDefault();
-  });
-  function updateJoy(x,y){
-    let dx = x - joy.cx;
-    let dy = y - joy.cy;
-    const m = Math.hypot(dx,dy);
-    if(m > joy.max){
-      dx = dx / m * joy.max;
-      dy = dy / m * joy.max;
-    }
-    joy.dx = dx; joy.dy = dy;
-    setKnob(dx,dy);
-    joy.vx = dx / joy.max;
-    joy.vy = dy / joy.max;
-  }
-  function stepPlayer(){
-    if(!gameActive) return;
-    const v = joyVector();
-    if(v.x === 0 && v.y === 0) return;
+  function stepPlayer(v){
     let dx = 0, dy = 0;
-    if(Math.abs(v.x) > Math.abs(v.y)) dx = Math.sign(v.x);
-    else dy = Math.sign(v.y);
-    const nx = player.gx + dx;
-    const ny = player.gy + dy;
-    if(nx<0 || nx>=GRID_SIZE || ny<0 || ny>=GRID_SIZE) return;
-    if(isWall(nx,ny) || (nx===FORT.gx && ny===FORT.gy)) return;
-    player.gx = nx;
-    player.gy = ny;
+    if(Math.abs(v.x) > Math.abs(v.y)) dx = Math.sign(v.x); else dy = Math.sign(v.y);
+    const nx = G.player.gx + dx, ny = G.player.gy + dy;
+    if(!inBounds(nx, ny) || blocks(nx, ny)) return;
+    if(G.enemies.some(e => e.gx === nx && e.gy === ny)) return;
+    G.player.gx = nx; G.player.gy = ny;
   }
-  function loop(){
-    const targetX = player.gx*TILE_SIZE + TILE_SIZE/2;
-    const targetY = player.gy*TILE_SIZE + TILE_SIZE/2;
-    cam.x += (targetX - cam.x) * 0.10;
-    cam.y += (targetY - cam.y) * 0.10;
-    CTX.fillStyle = '#111';
-    CTX.fillRect(0, 0, CANVAS.width, CANVAS.height);
+
+  // ---------- Main loop ----------
+  function update(dt){
+    const v = inputVector();
+    if(v){
+      G.moveAcc += dt;
+      if(G.moveAcc >= MOVE_MS){ G.moveAcc = 0; stepPlayer(v); }
+    } else G.moveAcc = MOVE_MS;
+
+    const sdt = dt * G.speed;
+    if(G.phase === 'wave'){
+      G.tickAcc += sdt;
+      while(G.tickAcc >= TICK_MS && G.phase === 'wave' && !G.over){
+        G.tickAcc -= TICK_MS;
+        waveTick();
+        updateUI();
+      }
+    }
+    if(G.over) return;
+    updateCarts(sdt / 1000);
+    updateAmphorae(sdt / 1000);
+    updateDeparting(sdt);
+    if(G.phase === 'wave'){
+      if(G.waveTicks >= MAX_WAVE_TICKS && G.enemies.length) invadersWithdraw();
+      if(waveFinished()) endYear();
+    }
+  }
+  function updateEffects(dtS){
+    for(const f of G.floaters) f.t += dtS;
+    G.floaters = G.floaters.filter(f => f.t < f.life);
+    for(const s of G.smokes) s.t += dtS;
+    G.smokes = G.smokes.filter(s => s.t < s.life);
+    for(const a of G.arrows) a.t += dtS;
+    G.arrows = G.arrows.filter(a => a.t < 0.35);
+  }
+  let lastFrame = performance.now();
+  function frame(now){
+    const dt = Math.min(100, Math.max(0, now - lastFrame));
+    lastFrame = now;
+    if(G && G.started && !G.over && !G.paused) update(dt);
+    if(G) updateEffects(dt / 1000);
+    render(dt, now);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Rendering ----------
+  function px(x, y, s, col){ CTX.fillStyle = col; CTX.fillRect(x, y, s, s); }
+  function easeEntity(u, k){
+    u.rx += (u.gx*TS - u.rx) * k;
+    u.ry += (u.gy*TS - u.ry) * k;
+    if(u.flash > 0) u.flash = Math.max(0, u.flash - 0.12);
+  }
+  function render(dtMs, now){
+    const W = view.w, H = view.h;
+    CTX.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    CTX.imageSmoothingEnabled = false;
+    CTX.fillStyle = '#101a12';
+    CTX.fillRect(0, 0, W, H);
+    if(!G) return;
+    const k = 1 - Math.exp(-dtMs / 65);
+    for(const u of G.soldiers) easeEntity(u, k);
+    for(const u of G.enemies) easeEntity(u, k);
+    for(const u of G.departing) easeEntity(u, k * 0.6);
+    easeEntity(G.player, 1 - Math.exp(-dtMs / 45));
+    forEachCell(c => { if(c.flash > 0) c.flash = Math.max(0, c.flash - 0.1); });
+    for(const c of G.carts) if(c.flash > 0) c.flash = Math.max(0, c.flash - 0.1);
+
+    const ck = 1 - Math.exp(-dtMs / 150);
+    cam.x += (G.player.rx + TS/2 - cam.x) * ck;
+    cam.y += (G.player.ry + TS/2 - cam.y) * ck;
+
+    vis.l = cam.x - (W/2) / cam.scale; vis.r = cam.x + (W/2) / cam.scale;
+    vis.t = cam.y - view.cy / cam.scale; vis.b = cam.y + (H - view.cy) / cam.scale;
     CTX.save();
-    CTX.translate(CANVAS.width/2, CANVAS.height/2);
+    CTX.translate(Math.round(W/2), Math.round(view.cy));
     CTX.scale(cam.scale, cam.scale);
     CTX.translate(-cam.x, -cam.y);
-    CTX.fillStyle = '#1a1a1c';
-    CTX.fillRect(-50, -50, WORLD_W+100, WORLD_H+100);
-    for(let y=0; y<GRID_SIZE; y++) for(let x=0; x<GRID_SIZE; x++){
-      const isDark = (x+y)%2===0;
-      CTX.fillStyle = isDark ? '#2d4e30' : '#365a3b';
-      const px0 = x * TILE_SIZE, py0 = y * TILE_SIZE;
-      CTX.fillRect(px0, py0, TILE_SIZE, TILE_SIZE);
-      const cell = grid[y][x];
-      if(cell){
-        drawBuilding(cell.type, px0, py0);
-        if(cell.type !== 'fort' && cell.hp < 3) {
-          CTX.fillStyle = '#f87171';
-          CTX.fillRect(px0+4, py0+2, (cell.hp/3)*24, 2);
-        }
-      }
-    }
-    // Arrow visuals
-    if(arrows.length){
-      for(const a of arrows){
-        CTX.strokeStyle = `rgba(251,191,36,${Math.max(0, a.ttl/10)})`;
-        CTX.lineWidth = 2;
-        CTX.beginPath();
-        CTX.moveTo(a.x1, a.y1);
-        CTX.lineTo(a.x2, a.y2);
-        CTX.stroke();
-        a.ttl--;
-      }
-      arrows = arrows.filter(a=>a.ttl>0);
-    }
-    for(const u of soldiers) drawUnit(u);
-    for(const u of enemies) drawUnit(u);
-    drawPlayerLord();
+    drawScenery(now);
+    drawGround();
+    drawRoad();
+    drawBuildings(now);
+    if(G.phase === 'build' && G.started && !G.over) drawThreats(now);
+    drawHover();
+    drawCarts();
+    drawUnits();
+    drawArrows();
+    drawAmphorae();
+    drawSmokes();
+    drawFloaters();
     CTX.restore();
-    requestAnimationFrame(loop);
   }
-  function drawBuilding(type, x, y){
-    const P = TILE_SIZE;
-    if(type==='wall'){
-      CTX.fillStyle = '#555'; CTX.fillRect(x+2, y+2, P-4, P-4);
-      CTX.fillStyle = '#777'; CTX.fillRect(x+6, y+6, P-12, P-12);
-    } else if(type==='farm'){
-      CTX.fillStyle = '#8B4513'; CTX.fillRect(x+4, y+4, P-8, P-8);
-      CTX.fillStyle = '#32CD32';
-      CTX.fillRect(x+8, y+8, 4, 12); CTX.fillRect(x+16, y+8, 4, 12);
-    } else if(type==='garum'){
-      CTX.fillStyle = '#444'; CTX.fillRect(x+4, y+4, P-8, P-8);
-      CTX.fillStyle = '#fbbf24'; CTX.fillRect(x+10, y+10, P-20, P-20);
-    } else if(type==='fort'){
-      // chunky stone keep + banner
-      CTX.fillStyle = '#4b5563'; CTX.fillRect(x+3, y+6, P-6, P-6);
-      CTX.fillStyle = '#6b7280'; CTX.fillRect(x+6, y+9, P-12, P-12);
-      CTX.fillStyle = '#111'; CTX.fillRect(x+14, y+16, 4, 8);
-      CTX.fillStyle = '#fbbf24'; CTX.fillRect(x+16, y+4, 2, 8);
-      CTX.fillStyle = '#ef4444'; CTX.fillRect(x+18, y+4, 6, 4);
+
+  function drawTree(x, y, s){
+    CTX.fillStyle = '#0d1a10';
+    CTX.fillRect(x - 1.5*s, y + 9*s, 3*s, 4*s);
+    CTX.fillStyle = '#1b3a22';
+    CTX.beginPath(); CTX.moveTo(x, y); CTX.lineTo(x + 7*s, y + 10*s); CTX.lineTo(x - 7*s, y + 10*s); CTX.closePath(); CTX.fill();
+    CTX.fillStyle = '#24482b';
+    CTX.beginPath(); CTX.moveTo(x, y + 2*s); CTX.lineTo(x + 3*s, y + 7*s); CTX.lineTo(x - 4*s, y + 7*s); CTX.closePath(); CTX.fill();
+  }
+  function worldLabel(text, x, y, size, color, align){
+    CTX.font = `800 ${size}px system-ui, -apple-system, sans-serif`;
+    CTX.textAlign = align || 'center';
+    CTX.textBaseline = 'middle';
+    CTX.lineWidth = 3;
+    CTX.strokeStyle = 'rgba(0,0,0,0.55)';
+    CTX.strokeText(text, x, y);
+    CTX.fillStyle = color;
+    CTX.fillText(text, x, y);
+  }
+  function drawScenery(now){
+    const P = 6 * TS;
+    CTX.fillStyle = '#22382a';
+    CTX.fillRect(-P, -P, WORLD + 2*P, WORLD + 2*P);
+    // The frontier forest (north)
+    CTX.fillStyle = '#132218';
+    CTX.fillRect(-P, -P, WORLD + 2*P, P - 4);
+    if(vis.t < 0){
+      for(let i=0;i<150;i++){
+        const x = -P + hash(i*3.17) * (WORLD + 2*P);
+        const y = -P + 4 + hash(i*7.31) * (P - 30);
+        if(onScreen(x, y, 20)) drawTree(x, y, 0.8 + hash(i*1.7) * 0.5);
+      }
+      for(let x = -P; x < WORLD + P; x += 11) if(onScreen(x, -20, 20)) drawTree(x + hash(x)*5, -22 - hash(x + 9)*8, 0.85);
+    }
+    worldLabel('THE FRONTIER', WORLD/2, -P/2 - 6, 14, '#9fb8a5');
+    // The coast (south)
+    CTX.fillStyle = '#c2ab72';
+    CTX.fillRect(-P, WORLD + 4, WORLD + 2*P, 12);
+    CTX.fillStyle = '#1c4a6b';
+    CTX.fillRect(-P, WORLD + 16, WORLD + 2*P, P);
+    CTX.fillStyle = 'rgba(255,255,255,0.16)';
+    const span = WORLD + 2*P;
+    if(vis.b > WORLD) for(let i=0;i<60;i++){
+      const wx = -P + ((hash(i*5.3) * span + now * 0.006 * (0.5 + hash(i))) % span);
+      const wy = WORLD + 26 + hash(i*2.2) * (P - 36);
+      if(onScreen(wx, wy, 12)) CTX.fillRect(wx, wy, 9, 2);
+    }
+    worldLabel('MEDITERRANEAN SEA', WORLD/2, WORLD + P/2 + 4, 13, '#9cc3dd');
+    // Where the road leads
+    worldLabel('◀ TO ROME', -2.6*TS, ROAD_Y*TS - 12, 11, '#f3e3b5');
+  }
+  function drawGround(){
+    for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+      if(!onScreen(x*TS + TS/2, y*TS + TS/2, TS)) continue;
+      CTX.fillStyle = (x + y) % 2 === 0 ? '#2d4e30' : '#335637';
+      CTX.fillRect(x*TS, y*TS, TS, TS);
+    }
+    CTX.strokeStyle = 'rgba(0,0,0,0.35)';
+    CTX.lineWidth = 2;
+    CTX.strokeRect(-1, -1, WORLD + 2, WORLD + 2);
+  }
+  function drawRoad(){
+    const y = ROAD_Y * TS;
+    const decay = (100 - tradeHealth()) / 100;
+    for(let x=-7; x<N+7; x++){
+      const px0 = x * TS;
+      if(!onScreen(px0 + TS/2, y + TS/2, TS)) continue;
+      CTX.fillStyle = '#7b7468';
+      CTX.fillRect(px0, y + 3, TS, TS - 6);
+      CTX.fillStyle = '#58524a';
+      CTX.fillRect(px0, y + 2, TS, 2);
+      CTX.fillRect(px0, y + TS - 4, TS, 2);
+      CTX.fillStyle = '#6a6459';
+      CTX.fillRect(px0, y + 15, TS, 1);
+      CTX.fillRect(px0 + ((x & 1) ? 9 : 22), y + 4, 1, 11);
+      CTX.fillRect(px0 + ((x & 1) ? 22 : 9), y + 16, 1, 11);
+      // When trade dies, nobody repairs the road: cracks and weeds take over
+      const r1 = hash(x + 0.5), r2 = hash(x * 3.7 + 11);
+      if(r1 < decay){
+        CTX.fillStyle = '#3e6a3a';
+        const gx = px0 + 3 + Math.floor(hash(x*5.1) * 22), gy = y + 6 + Math.floor(hash(x*9.3) * 16);
+        CTX.fillRect(gx, gy, 3, 3); CTX.fillRect(gx + 2, gy - 2, 2, 2); CTX.fillRect(gx - 2, gy + 1, 2, 2);
+      }
+      if(r2 < decay * 0.9){
+        CTX.fillStyle = '#4a453e';
+        const cx = px0 + 5 + Math.floor(hash(x*2.3) * 20);
+        CTX.fillRect(cx, y + 8, 1, 6); CTX.fillRect(cx + 1, y + 13, 1, 5); CTX.fillRect(cx + 2, y + 17, 1, 4);
+      }
+      if(decay > 0.85 && hash(x * 7.7) < 0.6){
+        CTX.fillStyle = '#35603a';
+        CTX.fillRect(px0 + 10, y + 9, 5, 4); CTX.fillRect(px0 + 18, y + 18, 4, 3);
+      }
+    }
+    // milestone at the edge of the province
+    CTX.fillStyle = '#d6d0c2'; CTX.fillRect(-14, y - 14, 8, 12);
+    CTX.fillStyle = '#9b9586'; CTX.fillRect(-14, y - 4, 8, 2);
+  }
+  function drawAmphora(x, y, s){
+    CTX.fillStyle = '#9a4a24';
+    CTX.fillRect(x + 1*s, y, 2*s, 1*s);
+    CTX.fillStyle = '#c2683a';
+    CTX.fillRect(x + 1*s, y + 1*s, 2*s, 1*s);
+    CTX.fillRect(x, y + 2*s, 4*s, 3*s);
+    CTX.fillRect(x + 1*s, y + 5*s, 2*s, 1*s);
+    CTX.fillStyle = '#e08a55';
+    CTX.fillRect(x + 1*s, y + 2*s, 1*s, 2*s);
+  }
+  function drawBuildings(now){
+    forEachCell((c, gx, gy) => {
+      const x = gx*TS, y = gy*TS;
+      if(c.type === 'wall') drawWall(x, y);
+      else if(c.type === 'farm') drawFarm(x, y);
+      else if(c.type === 'garum') drawVat(x, y, c, now);
+      else if(c.type === 'ruin') drawRuin(x, y);
+      else if(c.type === 'fort') drawFort(x, y);
+      if(c.flash > 0){ CTX.fillStyle = `rgba(255,255,255,${c.flash * 0.5})`; CTX.fillRect(x + 2, y + 2, TS - 4, TS - 4); }
+      if(c.type !== 'fort' && c.hp < c.maxHp){
+        CTX.fillStyle = 'rgba(0,0,0,0.6)'; CTX.fillRect(x + 4, y + 1, 24, 3);
+        CTX.fillStyle = '#f87171'; CTX.fillRect(x + 4, y + 1, Math.max(0, c.hp / c.maxHp) * 24, 3);
+      }
+    });
+  }
+  function drawWall(x, y){
+    CTX.fillStyle = '#4a4a50'; CTX.fillRect(x + 1, y + 4, TS - 2, TS - 5);
+    CTX.fillStyle = '#7a7a82';
+    CTX.fillRect(x + 2, y + 6, 13, 6); CTX.fillRect(x + 17, y + 6, 13, 6);
+    CTX.fillRect(x + 2, y + 14, 6, 6); CTX.fillRect(x + 10, y + 14, 13, 6); CTX.fillRect(x + 25, y + 14, 5, 6);
+    CTX.fillRect(x + 2, y + 22, 13, 6); CTX.fillRect(x + 17, y + 22, 13, 6);
+    CTX.fillStyle = '#8f8f97';
+    CTX.fillRect(x + 2, y + 1, 6, 4); CTX.fillRect(x + 13, y + 1, 6, 4); CTX.fillRect(x + 24, y + 1, 6, 4);
+  }
+  function drawFarm(x, y){
+    CTX.fillStyle = '#6f4319'; CTX.fillRect(x + 2, y + 2, TS - 4, TS - 4);
+    CTX.fillStyle = '#87561f';
+    for(let i=0;i<4;i++) CTX.fillRect(x + 4, y + 7 + i*6, TS - 8, 2);
+    for(let i=0;i<4;i++) for(let j=0;j<4;j++){
+      CTX.fillStyle = '#4ade80'; CTX.fillRect(x + 5 + j*6, y + 4 + i*6, 3, 3);
+      CTX.fillStyle = '#facc15'; CTX.fillRect(x + 6 + j*6, y + 3 + i*6, 1, 1);
     }
   }
-  function drawUnit(u){
-    const x = u.gx * TILE_SIZE + 4, y = u.gy * TILE_SIZE + 6;
-    drawSoldierSprite(u.type, x, y, 3);
-    CTX.fillStyle = 'rgba(255,255,255,0.70)';
-    CTX.fillRect(u.gx*TILE_SIZE+5, u.gy*TILE_SIZE+28, Math.max(0,(u.hp/3))*22, 2);
+  function drawVat(x, y, c, now){
+    CTX.fillStyle = '#57534e'; CTX.fillRect(x + 3, y + 6, 26, 21);
+    CTX.fillStyle = '#a8a29e'; CTX.fillRect(x + 3, y + 6, 26, 2);
+    CTX.fillStyle = '#7c3a0e'; CTX.fillRect(x + 6, y + 10, 20, 14);
+    const shimmer = (Math.sin(now / 400 + x) + 1) / 2;
+    CTX.fillStyle = `rgba(245,158,11,${0.45 + shimmer * 0.4})`;
+    CTX.fillRect(x + 8, y + 12, 7, 2); CTX.fillRect(x + 16, y + 18, 6, 2);
+    if(c.unsold){
+      // unsold garum piles up beside the vat
+      drawAmphora(x + 21, y + 17, 1.5); drawAmphora(x + 25, y + 19, 1.5); drawAmphora(x + 23, y + 23, 1.5);
+      CTX.fillStyle = '#ef4444'; CTX.fillRect(x + 1, y + 1, 9, 9);
+      CTX.fillStyle = '#fff';
+      for(let i=0;i<5;i++){ CTX.fillRect(x + 3 + i, y + 3 + i, 1, 1); CTX.fillRect(x + 7 - i, y + 3 + i, 1, 1); }
+    } else drawAmphora(x + 24, y + 19, 1.5);
   }
-  function drawPlayerLord(){
-    const x = player.gx * TILE_SIZE + 2;
-    const y = player.gy * TILE_SIZE + 2;
-    drawLordSprite(x, y, 2);
-    CTX.fillStyle = 'rgba(255,255,255,0.85)';
-    CTX.fillRect(player.gx*TILE_SIZE+8, player.gy*TILE_SIZE+30, (player.hp/5)*16, 3);
+  function drawRuin(x, y){
+    CTX.fillStyle = '#3f3c38'; CTX.fillRect(x + 3, y + 14, 10, 13); CTX.fillRect(x + 18, y + 18, 11, 9);
+    CTX.fillStyle = '#57534e'; CTX.fillRect(x + 4, y + 10, 6, 4); CTX.fillRect(x + 21, y + 14, 5, 4); CTX.fillRect(x + 13, y + 23, 5, 4);
+    CTX.fillStyle = '#6b4a2b'; CTX.fillRect(x + 8, y + 7, 14, 2);
   }
-  function updateUI(){
-    UI.food.textContent = Math.floor(food);
-    UI.gold.textContent = Math.floor(gold);
-    UI.garum.textContent = getGarumPrice();
-    UI.health.textContent = getTradeHealth() + "%";
-    UI.round.textContent = round;
-    updatePriceText();
-    const th = getTradeHealth();
-    UI.chipHealth.className = 'chip ' + (th>40 ? 'good' : (th>0 ? 'warn' : 'bad'));
-    UI.health.style.color = th > 40 ? "var(--green)" : (th > 0 ? "var(--amber)" : "var(--red)");
-    const due = getTaxDue();
-    UI.tax.textContent = taxChoice ? (taxChoice.toUpperCase() + ` (${due}g)`) : `${due}g`;
-    UI.tax.style.color = taxChoice === 'pay' ? 'var(--green)' : (taxChoice === 'refuse' ? 'var(--red)' : '#fff');
-    syncTaxButtonStyles();
-    document.getElementById('btnNext').disabled = (phase !== 'build' || !taxChoice || !!waveInt);
-    document.getElementById('btnPay').disabled = phase !== 'build';
-    document.getElementById('btnRefuse').disabled = phase !== 'build';
-    document.getElementById('bImport').disabled = (phase !== 'build' || getTradeHealth()<=0);
+  function drawFort(x, y){
+    const indep = isIndependent();
+    CTX.fillStyle = '#4b5563'; CTX.fillRect(x + 3, y + 9, 26, 21);
+    CTX.fillStyle = '#6b7280'; CTX.fillRect(x + 1, y + 5, 8, 25); CTX.fillRect(x + 23, y + 5, 8, 25);
+    CTX.fillStyle = '#9ca3af';
+    [1, 6, 23, 28].forEach(i => CTX.fillRect(x + i, y + 2, 3, 3));
+    CTX.fillStyle = '#1f2937'; CTX.fillRect(x + 13, y + 19, 6, 11);
+    CTX.fillStyle = '#d1d5db'; CTX.fillRect(x + 15, y - 8, 2, 17);
+    CTX.fillStyle = indep ? '#15803d' : '#b91c1c'; CTX.fillRect(x + 17, y - 8, 10, 7);
+    CTX.fillStyle = indep ? '#e7e7ea' : '#fbbf24'; CTX.fillRect(x + 20, y - 6, 4, 3);
   }
-  function popup(text, type){
-    const p = UI.pop;
-    p.textContent = text;
-    p.style.opacity = 1;
-    p.style.top = '40%';
-    p.style.left = '50%';
-    p.style.transform = 'translate(-50%, -50%)';
-    p.style.color = (type==='good') ? 'var(--green)' : (type==='bad') ? 'var(--red)' : 'var(--amber)';
-    setTimeout(() => { p.style.opacity = 0; }, 1200);
+  function drawThreats(now){
+    const a = 0.35 + 0.3 * Math.sin(now / 260);
+    CTX.fillStyle = `rgba(248,113,113,${a})`;
+    const marks = [3.5, 10, 16.5];
+    for(const side of invaderSides()){
+      for(const m of marks){
+        const c = m * TS;
+        CTX.beginPath();
+        if(side === 'N'){ CTX.moveTo(c - 10, -16); CTX.lineTo(c + 10, -16); CTX.lineTo(c, -4); }
+        else if(side === 'S'){ CTX.moveTo(c - 10, WORLD + 16); CTX.lineTo(c + 10, WORLD + 16); CTX.lineTo(c, WORLD + 4); }
+        else if(side === 'W'){ CTX.moveTo(-16, c - 10); CTX.lineTo(-16, c + 10); CTX.lineTo(-4, c); }
+        else { CTX.moveTo(WORLD + 16, c - 10); CTX.lineTo(WORLD + 16, c + 10); CTX.lineTo(WORLD + 4, c); }
+        CTX.closePath(); CTX.fill();
+      }
+    }
   }
-  function log(msg, type='neutral'){
-    const div = document.createElement('div');
-    div.className = 'log-line ' + type;
-    div.textContent = `[G${round}] ${msg}`;
-    UI.log.appendChild(div);
-    UI.log.scrollTop = UI.log.scrollHeight;
+  function drawHover(){
+    if(!hoverTile || !G.started || G.over || G.phase !== 'build') return;
+    const { gx, gy } = hoverTile;
+    if(!inBounds(gx, gy)) return;
+    const ok = checkPlace(G.buildMode, gx, gy).ok;
+    CTX.strokeStyle = ok ? 'rgba(251,191,36,0.9)' : 'rgba(248,113,113,0.8)';
+    CTX.lineWidth = 2;
+    CTX.strokeRect(gx*TS + 1, gy*TS + 1, TS - 2, TS - 2);
+  }
+  function drawCart(c){
+    const x0 = c.x * TS, y0 = ROAD_Y * TS + 6;
+    CTX.save();
+    if(c.dead) CTX.globalAlpha = Math.max(0, c.deadT / 1.2);
+    CTX.translate(x0 + 16, y0);
+    if(c.dir < 0) CTX.scale(-1, 1);
+    CTX.translate(-16, 0);
+    const fl = c.flash > 0;
+    CTX.fillStyle = 'rgba(0,0,0,0.3)'; CTX.fillRect(2, 19, 28, 3);
+    // mule
+    CTX.fillStyle = fl ? '#fff' : '#7c5a3a'; CTX.fillRect(21, 8, 8, 6); CTX.fillRect(27, 5, 4, 5);
+    CTX.fillStyle = '#5b4029'; CTX.fillRect(29, 3, 2, 3);
+    CTX.fillStyle = '#3f2d1d'; CTX.fillRect(22, 14, 2, 5); CTX.fillRect(27, 14, 2, 5);
+    // shaft and cart bed
+    CTX.fillStyle = '#5b3a1e'; CTX.fillRect(17, 11, 5, 2);
+    CTX.fillStyle = c.dead ? '#3b2a1a' : (fl ? '#fff' : '#8b5a2b'); CTX.fillRect(1, 8, 17, 6);
+    CTX.fillStyle = '#a8743f'; CTX.fillRect(1, 7, 17, 2);
+    // wheel
+    CTX.fillStyle = '#2b1d12'; CTX.fillRect(5, 12, 8, 8);
+    CTX.fillStyle = '#c8a060'; CTX.fillRect(8, 15, 2, 2);
+    // cargo
+    if(c.kind === 'grain'){
+      for(let i=0;i<c.cargo;i++){ CTX.fillStyle = '#e9d8a6'; CTX.fillRect(2 + i*5, 2, 5, 6); CTX.fillStyle = '#c9b27a'; CTX.fillRect(3 + i*5, 2, 3, 1); }
+    } else {
+      for(let i=0;i<Math.min(3, c.cargo);i++) drawAmphora(2 + i*5, 0, 1.2);
+    }
+    // driver
+    CTX.fillStyle = c.kind === 'grain' ? '#a16207' : '#1d4ed8'; CTX.fillRect(14, 2, 4, 6);
+    CTX.fillStyle = '#d8b48a'; CTX.fillRect(15, -1, 3, 3);
+    CTX.restore();
+    if(!c.dead && c.hp < c.maxHp){
+      CTX.fillStyle = 'rgba(0,0,0,0.6)'; CTX.fillRect(x0 + 6, y0 - 6, 20, 3);
+      CTX.fillStyle = '#f87171'; CTX.fillRect(x0 + 6, y0 - 6, 20 * c.hp / c.maxHp, 3);
+    }
+  }
+  function drawCarts(){ for(const c of G.carts) drawCart(c); }
+
+  const SPR = {
+    roman:    { coat:'#c53030', belt:'#7f1d1d', helm:'#c53030', crest:'#fbbf24', weapon:'spear' },
+    yours:    { coat:'#1f9d55', belt:'#14532d', helm:'#1f9d55', crest:'#e7e7ea', weapon:'sword' },
+    invader:  { coat:'#7a4a21', belt:'#3f2a14', helm:'#4b2d14', crest:null, weapon:'axe' },
+    turncoat: { coat:'#5b1414', belt:'#2a0808', helm:'#6b6b70', crest:'#ef4444', weapon:'axe' },
+  };
+  function drawSoldierSprite(kind, x, y, s, flash){
+    const P = SPR[kind] || SPR.invader;
+    const c = col => flash ? '#ffffff' : col;
+    CTX.fillStyle = 'rgba(0,0,0,0.35)';
+    CTX.fillRect(x + 1*s, y + 7*s, 6*s, s);
+    px(x+1*s, y+6*s, s, c('#111114')); px(x+2*s, y+6*s, s, c('#111114'));
+    px(x+5*s, y+6*s, s, c('#111114')); px(x+6*s, y+6*s, s, c('#111114'));
+    px(x+2*s, y+5*s, s, c('#b7bcc5')); px(x+5*s, y+5*s, s, c('#b7bcc5'));
+    for(let i=2;i<=5;i++){ px(x+i*s, y+3*s, s, c(P.coat)); px(x+i*s, y+4*s, s, c(P.belt)); }
+    px(x+3*s, y+2*s, s, c('#d8b48a')); px(x+4*s, y+2*s, s, c('#d8b48a'));
+    for(let i=2;i<=5;i++) px(x+i*s, y+1*s, s, c(P.helm));
+    if(P.crest){ px(x+3*s, y, s, c(P.crest)); px(x+4*s, y, s, c(P.crest)); }
+    if(P.weapon === 'spear'){
+      px(x+7*s, y, s, c('#fbbf24'));
+      for(let i=1;i<=4;i++) px(x+7*s, y+i*s, s, c(i === 1 ? '#b7bcc5' : '#8b5a2b'));
+      px(x+1*s, y+3*s, s, c('#fbbf24'));
+    } else if(P.weapon === 'sword'){
+      px(x+6*s, y+2*s, s, c('#e7e7ea')); px(x+6*s, y+3*s, s, c('#e7e7ea')); px(x+6*s, y+4*s, s, c('#8b5a2b'));
+      px(x+1*s, y+3*s, s, c('#e7e7ea'));
+    } else {
+      px(x, y+3*s, s, c('#b7bcc5')); px(x+1*s, y+3*s, s, c('#b7bcc5'));
+      px(x, y+4*s, s, c('#8b5a2b')); px(x, y+5*s, s, c('#8b5a2b'));
+    }
+  }
+  function drawLordSprite(x, y, s, indep, flash){
+    const C = {
+      boot:'#1a1a1c', tunic:'#2f2f35',
+      cloak: indep ? '#15803d' : '#b91c1c', cloak2: indep ? '#22c55e' : '#ef4444',
+      skin:'#d8b48a', hair:'#1b1b1d', staff:'#8b5a2b', tip:'#fbbf24', metal:'#b7bcc5'
+    };
+    const c = col => flash ? '#ffffff' : col;
+    CTX.fillStyle = 'rgba(0,0,0,0.35)';
+    CTX.fillRect(x + 2*s, y + 11*s, 8*s, 1*s);
+    px(x+3*s, y+10*s, s, c(C.boot)); px(x+4*s, y+10*s, s, c(C.boot));
+    px(x+7*s, y+10*s, s, c(C.boot)); px(x+8*s, y+10*s, s, c(C.boot));
+    for(let dx=4; dx<=7; dx++){ px(x+dx*s, y+8*s, s, c(C.tunic)); px(x+dx*s, y+9*s, s, c(C.tunic)); }
+    for(let dx=3; dx<=8; dx++) px(x+dx*s, y+7*s, s, c(C.cloak));
+    for(let dx=2; dx<=9; dx++) px(x+dx*s, y+6*s, s, c(C.cloak));
+    px(x+2*s, y+5*s, s, c(C.cloak)); px(x+9*s, y+5*s, s, c(C.cloak));
+    px(x+4*s, y+6*s, s, c(C.cloak2)); px(x+7*s, y+6*s, s, c(C.cloak2));
+    for(let dx=4; dx<=7; dx++){ px(x+dx*s, y+5*s, s, c(C.tunic)); px(x+dx*s, y+4*s, s, c(C.tunic)); }
+    px(x+5*s, y+2*s, s, c(C.skin)); px(x+6*s, y+2*s, s, c(C.skin));
+    px(x+5*s, y+3*s, s, c(C.skin)); px(x+6*s, y+3*s, s, c(C.skin));
+    px(x+5*s, y+1*s, s, c(C.hair)); px(x+6*s, y+1*s, s, c(C.hair));
+    px(x+4*s, y+2*s, s, c(C.hair)); px(x+7*s, y+2*s, s, c(C.hair));
+    for(let dy=2; dy<=10; dy++) px(x+1*s, y+dy*s, s, c(C.staff));
+    px(x+1*s, y+1*s, s, c(C.tip));
+    px(x+4*s, y+5*s, s, c(C.metal));
+  }
+  function drawUnits(){
+    const all = [];
+    for(const u of G.soldiers) all.push(u);
+    for(const u of G.enemies) all.push(u);
+    for(const u of G.departing) all.push(u);
+    all.push(G.player);
+    all.sort((a, b) => a.ry - b.ry);
+    for(const u of all){
+      if(u === G.player){
+        drawLordSprite(u.rx + 4, u.ry + 4, 2, isIndependent(), u.flash > 0.5);
+        CTX.fillStyle = 'rgba(0,0,0,0.6)'; CTX.fillRect(u.rx + 7, u.ry + 29, 18, 3);
+        CTX.fillStyle = u.hp <= 2 ? '#f87171' : '#e7e7ea';
+        CTX.fillRect(u.rx + 7, u.ry + 29, 18 * Math.max(0, u.hp) / LORD_HP, 3);
+        continue;
+      }
+      CTX.save();
+      if(u.fade != null) CTX.globalAlpha = Math.max(0, u.fade);
+      drawSoldierSprite(u.type, u.rx + 4, u.ry + 5, 3, u.flash > 0.5);
+      if(u.hp < u.maxHp){
+        CTX.fillStyle = 'rgba(0,0,0,0.6)'; CTX.fillRect(u.rx + 5, u.ry + 29, 22, 2);
+        CTX.fillStyle = (u.type === 'invader' || u.type === 'turncoat') ? '#f87171' : '#e7e7ea';
+        CTX.fillRect(u.rx + 5, u.ry + 29, 22 * Math.max(0, u.hp) / u.maxHp, 2);
+      }
+      CTX.restore();
+    }
+  }
+  function drawArrows(){
+    for(const a of G.arrows){
+      const p = a.t / 0.35;
+      CTX.strokeStyle = `rgba(251,191,36,${Math.max(0, 1 - p)})`;
+      CTX.lineWidth = 2;
+      CTX.beginPath(); CTX.moveTo(a.x1, a.y1); CTX.lineTo(a.x2, a.y2); CTX.stroke();
+    }
+  }
+  function drawAmphorae(){
+    for(const a of G.amphorae){
+      const p = clamp(a.t / a.dur, 0, 1);
+      const x1 = a.cart.x*TS + 8, y1 = ROAD_Y*TS + 6;
+      const x = a.x0 + (x1 - a.x0) * p;
+      const y = a.y0 + (y1 - a.y0) * p - Math.sin(p * Math.PI) * 22;
+      drawAmphora(x, y, 1.5);
+    }
+  }
+  function drawSmokes(){
+    for(const s of G.smokes){
+      const p = s.t / s.life;
+      CTX.fillStyle = `rgba(120,120,128,${0.55 * (1 - p)})`;
+      for(let i=0;i<3;i++){
+        const r = 4 + p * 8 + i * 2;
+        CTX.fillRect(s.x - r/2 + (i - 1) * 5, s.y - p * 18 - i * 4 - r/2, r, r);
+      }
+    }
+  }
+  function drawFloaters(){
+    for(const f of G.floaters){
+      const p = f.t / f.life;
+      CTX.globalAlpha = p < 0.7 ? 1 : Math.max(0, 1 - (p - 0.7) / 0.3);
+      worldLabel(f.text, f.x, f.y - p * 22, 11, f.color);
+      CTX.globalAlpha = 1;
+    }
+  }
+
+  // ---------- Boot ----------
+  window.addEventListener('resize', () => { resize(); });
+  G = freshState();
+  setupMap();
+  resize();
+  fitZoom();
+  cam.x = G.player.gx*TS + TS/2; cam.y = G.player.gy*TS + TS/2;
+  setMode('garum');
+  updateUI();
+  requestAnimationFrame(frame);
+
+  // Test hook for automated playtesting (only with ?test in the URL)
+  if(/[?&]test\b/.test(location.search)){
+    window.__P = {
+      G: () => G,
+      start: startGame,
+      mode: setMode,
+      click: handleTileClick,
+      build: (mode, gx, gy) => { setMode(mode); return handleTileClick(gx, gy); },
+      importGrain, sellFood, tax: chooseTax, wave: startWave, hideCard: hideGenCard,
+      speed: n => { G.speed = n; },
+      info: () => ({ gen:G.gen, phase:G.phase, gold:G.gold, food:G.food, timber:G.timber, over:G.over, outcome:G.outcome,
+        vats:countType('garum'), farms:countType('farm'), walls:countType('wall'), ruins:countType('ruin'),
+        mine:myCount(), romans:romanCount(), enemies:G.enemies.length, lordHp:G.player.hp,
+        th:tradeHealth(), price:garumPrice(), tax:taxDue(), patrols:patrolCap(), invaders:invaderCount(),
+        importCost:importCost(), foodNet:foodNet(), plan:merchantPlan().served.length,
+        costs:{ garum:goldCost('garum'), farm:goldCost('farm'), soldier:goldCost('soldier'), wall:goldCost('wall') } }),
+    };
   }
 })();
 </script>
