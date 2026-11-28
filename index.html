@@ -125,6 +125,9 @@
   @media (min-width: 640px) {
     .map-ui { right: calc(50% - var(--maxUIWidth)/2 + 12px); }
   }
+  @media (min-width: 1000px) {
+    .map-ui { right: 16px; }   /* keep the road and the map clear on wide screens */
+  }
   .mini-btn{
     width:44px; height:44px;
     border-radius:50%;
@@ -156,6 +159,9 @@
   }
   @media (min-width: 640px) {
     .joy { left: calc(50% - var(--maxUIWidth)/2 + 12px); }
+  }
+  @media (min-width: 1000px) {
+    .joy { left: 16px; }
   }
   .joy::after{
     content:"";
@@ -461,8 +467,6 @@
   .gc-year{font-size:11px; font-weight:900; letter-spacing:1px; color:var(--amber); text-transform:uppercase}
   .gc-title{font-size:18px; font-weight:900; margin:2px 0 4px}
   .gc-text{font-size:13px; line-height:1.45; color:#d4d4dc}
-  .gc-effect{font-size:12px; font-weight:800; color:var(--amber); margin-top:6px; line-height:1.4}
-  .gc-first{font-size:12px; margin-top:8px; padding:7px 9px; border-radius:8px; background:rgba(96,165,250,0.12); color:#cfe0ff; line-height:1.45}
   .gc-hint{font-size:10px; color:var(--muted); margin-top:6px; text-align:right}
 
   .pop{
@@ -512,13 +516,14 @@
   <div class="intro">
     <div class="kicker">110 AD — 476 AD</div>
     <h1>Provincia</h1>
-    <p>You govern a Roman province on the coast. Your workers make <b>garum</b> — the fish sauce every Roman kitchen wants — and merchant carts come down the Roman road to buy it with gold.</p>
-    <p>That gold buys grain to feed your people, and your <b>taxes</b> pay for Roman soldiers to keep the roads safe. But empires don't last forever. Can your family survive <b>12 generations</b>?</p>
+    <p>It is 110 AD. You govern a Roman province on the coast. Your workers make <b>garum</b> — the fish sauce every Roman kitchen wants — and merchant carts come down the Roman road to buy it with gold.</p>
+    <p>With that gold you buy grain for your people and pay Rome's <b>taxes</b>, and Rome's legions keep the roads safe. Your family will rule this province for <b>12 generations</b>.</p>
     <ul class="howto">
-      <li><span class="i">🏺</span><span><b>Garum Vats</b> earn gold — but only if merchants still come to buy.</span></li>
-      <li><span class="i">🍞</span><span>Your people <b>must eat</b>. Import grain, or grow it on <b>Farms</b>.</span></li>
-      <li><span class="i">🏛️</span><span><b>Pay Tax</b> and Rome sends soldiers… while it still can. Or <b>Refuse</b>.</span></li>
-      <li><span class="i">⚔️</span><span>Each generation, <b>more invaders</b> come. Defend your lord with soldiers, walls and the fort.</span></li>
+      <li><span class="i">🏺</span><span><b>Garum Vats</b>: merchants pay gold for the garum. The workers eat food.</span></li>
+      <li><span class="i">🌾</span><span><b>Farms</b> grow food. Your household, workers and soldiers eat every generation. You can also <b>Import Grain</b>.</span></li>
+      <li><span class="i">🧱</span><span><b>Walls</b> block invaders, <b>Soldiers</b> fight them, and the fort's archers shoot at them.</span></li>
+      <li><span class="i">🏛️</span><span>Each generation Rome asks for its <b>tax</b>. Pay it and Rome sends soldiers, or <b>Refuse</b>.</span></li>
+      <li><span class="i">⚔️</span><span>Each generation ends with an invasion. If your governor falls or your household starves, your family's rule is over.</span></li>
     </ul>
     <p class="ctl">Tap or click the map to build · WASD, arrow keys or the joystick to move · Space starts the wave</p>
     <button class="big-btn" id="btnStart">START GOVERNORSHIP</button>
@@ -564,11 +569,11 @@
 <div class="stats-container">
   <div class="stats" aria-label="Stats">
     <div class="chip" id="chipFood" title="Food. Farms grow it; garum workers, soldiers and your household eat it."><div class="ico">🍞</div><div class="meta"><div class="l">Food</div><div class="v" id="uiFood">0</div><div class="d" id="uiFoodD"></div></div></div>
-    <div class="chip" id="chipGold" title="Gold. Merchants pay it for garum. When Rome debases its coins, each coin buys less."><div class="ico">🪙</div><div class="meta"><div class="l">Gold</div><div class="v" id="uiGold">0</div><div class="d" id="uiGoldD"></div></div></div>
+    <div class="chip" id="chipGold" title="Gold. Merchants pay it for garum. Coin value shows how much a coin buys compared with 110 AD."><div class="ico">🪙</div><div class="meta"><div class="l">Gold</div><div class="v" id="uiGold">0</div><div class="d" id="uiGoldD"></div></div></div>
     <div class="chip" id="chipGarum" title="What a merchant pays for one vat's garum."><div class="ico">🏺</div><div class="meta"><div class="l">Garum Price</div><div class="v" id="uiGarum">0</div><div class="d" id="uiGarumD">per vat</div></div></div>
-    <div class="chip good" id="chipHealth" title="Trade Health: the share of your garum that merchants still dare to travel the roads to buy."><div class="ico">🛳️</div><div class="meta"><div class="l">Trade Health</div><div class="v" id="uiHealth">100%</div><div class="d" id="uiHealthD"></div></div></div>
+    <div class="chip good" id="chipHealth" title="Trade Health: the share of your garum that merchants come to buy."><div class="ico">🛳️</div><div class="meta"><div class="l">Trade Health</div><div class="v" id="uiHealth">100%</div><div class="d" id="uiHealthD"></div></div></div>
     <div class="chip" id="chipTax" title="Rome's tax this generation, and how many Roman patrols it pays for."><div class="ico">🏛️</div><div class="meta"><div class="l">Tax Due</div><div class="v" id="uiTax">-</div><div class="d" id="uiTaxD"></div></div></div>
-    <div class="chip bad" id="chipRaid" title="Invaders coming this generation. More come every generation."><div class="ico">⚔️</div><div class="meta"><div class="l">Invaders</div><div class="v" id="uiRaid">0</div><div class="d" id="uiRaidD"></div></div></div>
+    <div class="chip bad" id="chipRaid" title="Invaders coming this generation, and the sides they come from."><div class="ico">⚔️</div><div class="meta"><div class="l">Invaders</div><div class="v" id="uiRaid">0</div><div class="d" id="uiRaidD"></div></div></div>
   </div>
 </div>
 <div class="stage">
@@ -579,8 +584,6 @@
   <div class="gc-year" id="gcYear"></div>
   <div class="gc-title" id="gcTitle"></div>
   <div class="gc-text" id="gcText"></div>
-  <div class="gc-effect" id="gcEffect"></div>
-  <div class="gc-first" id="gcFirst"></div>
   <div class="gc-hint">tap to close</div>
 </div>
 <div class="joy" id="joy">
@@ -624,7 +627,7 @@
               <div class="top"><span class="ico">🌾</span><span class="name">Farm</span></div>
               <div class="sub" id="subFarm">20g or 20 Fd</div>
             </button>
-            <button id="bSoldier" class="big" data-mode="soldier" title="Soldier: your own loyal fighter. He guards the area around where you place him. Eats 3 food each generation.">
+            <button id="bSoldier" class="big" data-mode="soldier" title="Soldier: guards the area around where you place him. Eats 3 food each generation.">
               <span class="keyhint">3</span>
               <div class="top"><span class="ico">⚔️</span><span class="name">Soldier</span></div>
               <div class="sub" id="subUnit">25g or 25 Fd</div>
@@ -634,7 +637,7 @@
               <div class="top"><span class="ico">🧱</span><span class="name">Wall</span></div>
               <div class="sub" id="subWall">8g or 8 Fd</div>
             </button>
-            <button id="bClear" class="big wide" data-mode="clear" title="Clear: tear down a building or dismiss a soldier. Torn-down garum vats give timber for walls.">
+            <button id="bClear" class="big wide" data-mode="clear" title="Clear: tear down a building or dismiss a soldier.">
               <span class="keyhint">5</span>
               <div class="top"><span class="ico">❌</span><span class="name">Clear</span></div>
               <div class="sub">Tear down</div>
@@ -671,48 +674,36 @@
   const N = 20;                 // the province is N x N tiles
   const TS = 32;                // tile size in world pixels
   const WORLD = N * TS;
-  const ROAD_Y = 11;            // the Roman road runs west-east along this row
+  const ROAD_Y = 14;            // the Roman road runs west-east along this row, south of the fort
   const FORT = { gx:10, gy:10, range:7, cdTicks:2 };
   const LAST_GEN = 12;
 
   // ---------- History: one entry per generation ----------
   const ERA = [ null,
     { year:110, title:'The Pax Romana',
-      text:'Emperor Trajan rules the Roman Empire at its height. Legions guard the borders and the roads, so merchants travel safely.',
-      effect:'Merchants will buy all the garum you can make, and Rome protects you cheaply.' },
+      text:'Emperor Trajan rules the Roman Empire at its height. Legions guard the borders and the roads, and merchants travel safely.' },
     { year:140, title:'A Golden Age',
-      text:'Under Emperor Antoninus Pius the empire is mostly at peace. Grain ships from Egypt feed its cities.',
-      effect:'Specializing pays: sell garum, buy grain.' },
+      text:'Under Emperor Antoninus Pius the empire is mostly at peace. Grain ships from Egypt and Africa feed its cities.' },
     { year:170, title:'Plague and War',
-      text:'A terrible plague kills millions of Romans. Germanic tribes cross the Danube River and invade Italy.',
-      effect:'Invaders are growing bolder.' },
+      text:'A terrible plague kills millions of Romans. Germanic tribes cross the Danube River and invade Italy.' },
     { year:212, title:'Everyone Pays',
-      text:'Emperor Caracalla makes every free man a Roman citizen. A historian of the time said the real reason was to collect more taxes.',
-      effect:'Rome’s taxes keep rising.' },
+      text:'Emperor Caracalla makes every free man a Roman citizen. A historian of the time said the real reason was to collect more taxes.' },
     { year:235, title:'The Crisis Begins',
-      text:'Generals fight each other for the throne — more than 20 emperors in 50 years. Armies leave the frontier to fight these civil wars.',
-      effect:'Rome sends fewer soldiers, and fewer merchants travel. Invaders now come from the east and west too — right down the road.' },
+      text:'Generals fight each other for the throne — more than 20 emperors in 50 years. Armies leave the frontier to fight these civil wars.' },
     { year:260, title:'The Emperor Is Captured',
-      text:'Persia captures Emperor Valerian. To pay its soldiers, Rome mixes cheap metal into its silver coins, so every coin is worth less.',
-      effect:'Prices in gold are rising. Food keeps its value.' },
-    { year:301, title:'Price Controls Fail',
-      text:'Emperor Diocletian sets maximum prices to stop inflation. Merchants hide their goods instead of selling at a loss.',
-      effect:'Fewer merchants come, and imported grain costs more.' },
+      text:'Persia captures Emperor Valerian. To pay its soldiers, Rome mixes cheap metal into its silver coins, so every coin is worth less.' },
+    { year:301, title:'Taxes in Grain',
+      text:'Emperor Diocletian orders maximum prices to stop inflation, and merchants hide their goods. Coins are worth so little that his officials now collect taxes in grain.' },
     { year:330, title:'A New Capital',
-      text:'Emperor Constantine builds a new capital, Constantinople, far to the east. The empire’s wealth and attention shift east with it.',
-      effect:'Rome sends even fewer soldiers to the West.' },
+      text:'Emperor Constantine builds a new capital, Constantinople, far to the east. The empire’s wealth and attention shift east with it.' },
     { year:378, title:'Disaster at Adrianople',
-      text:'The Goths destroy a Roman army and kill Emperor Valens. Rome can no longer keep invaders out.',
-      effect:'Invaders now come from every direction.' },
+      text:'The Goths destroy a Roman army and kill Emperor Valens. Rome can no longer keep invaders out of its lands.' },
     { year:410, title:'Rome Is Sacked',
-      text:'The Visigoths loot the city of Rome itself. The emperor tells the cities of Britain to defend themselves.',
-      effect:'Almost no merchants dare to use the roads.' },
+      text:'The Visigoths loot the city of Rome itself. The emperor tells the cities of Britain to defend themselves.' },
     { year:439, title:'The Grain Ships Stop',
-      text:'The Vandals capture Carthage in North Africa and cut off the grain ships that fed Italy.',
-      effect:'This is the last generation you can import grain.' },
+      text:'The Vandals capture Carthage in North Africa and cut off the grain ships that fed Italy.' },
     { year:476, title:'The Last Emperor',
-      text:'The last Western emperor, Romulus Augustulus, is removed from power. No one replaces him.',
-      effect:'No ships. No merchants. No Rome. Survive the final raid.' },
+      text:'The last Western emperor, Romulus Augustulus, is removed from power. No one replaces him.' },
   ];
 
   // ---------- Economy tables (index = generation) ----------
@@ -720,7 +711,8 @@
   const TRADE    = [0,  100,  95,  88,  78,  66,  52,  40,  30,  20,  12,   5,   0]; // % of your garum merchants still come to buy
   const GARUM_P  = [0,   20,  20,  19,  18,  16,  14,  12,  10,   8,   6,   4,   0]; // gold a merchant pays per vat
   const INFL     = [0,    1,   1,   1,   1,   1, 1.4, 1.7, 2.0, 2.3, 2.6, 3.0, 3.0]; // debased coins: gold prices rise
-  const TAX      = [0,   12,  14,  16,  18,  21,  24,  28,  32,  36,  40,  45,  50]; // Rome demands more...
+  const TAX_GOLD = [0,   12,  14,  16,  18,  21,  24,   0,   0,   0,   0,   0,   0]; // Rome demands more...
+  const TAX_FOOD = [0,    0,   0,   0,   0,   0,   0,  20,  25,  30,  35,  40,  45]; // ...and from 301 AD, in grain
   const PATROLS  = [0,    6,   6,   6,   5,   5,   4,   3,   3,   2,   2,   1,   0]; // ...and sends fewer soldiers
   const INVADERS = [0,    2,   3,   3,   4,   5,   5,   6,   6,   7,   8,   8,   9]; // more invaders every generation
 
@@ -742,11 +734,11 @@
 
   const MODE_LABEL = { garum:'GARUM VATS', farm:'FARM', soldier:'SOLDIER', wall:'WALL', clear:'CLEAR' };
   const MODE_HINT = {
-    garum:'Merchants buy its garum for gold. Its workers eat 4 food.',
-    farm:'Grows 14 food every generation. Can’t go on the road.',
-    soldier:'Guards the area where you place him, and can strike over a wall he stands behind. Eats 3 food.',
-    wall:'Blocks invaders until they break it. A wall on the road blocks merchants too.',
-    clear:'Tear down a building or dismiss a soldier. Garum vats give timber for 2 walls.',
+    garum:'Merchants pay gold for its garum. Its workers eat 4 food.',
+    farm:'Grows 14 food every generation.',
+    soldier:'Guards the spot where you place him. Eats 3 food.',
+    wall:'Blocks invaders until they break it.',
+    clear:'Tears down a building, or dismisses a soldier.',
   };
 
   // ---------- DOM ----------
@@ -767,7 +759,7 @@
     sub:{ import:$('subImport'), sell:$('subSell'), garum:$('subGarum'), farm:$('subFarm'), unit:$('subUnit'), wall:$('subWall') },
     joy:$('joy'), joyKnob:$('joyKnob'),
     overlay:$('overlay'), btnStart:$('btnStart'),
-    genCard:$('genCard'), gcLast:$('gcLast'), gcYear:$('gcYear'), gcTitle:$('gcTitle'), gcText:$('gcText'), gcEffect:$('gcEffect'), gcFirst:$('gcFirst'),
+    genCard:$('genCard'), gcLast:$('gcLast'), gcYear:$('gcYear'), gcTitle:$('gcTitle'), gcText:$('gcText'),
     endOverlay:$('endOverlay'),
   };
 
@@ -787,14 +779,14 @@
       gen:1, phase:'build', gold:120, food:60, timber:0,
       taxChoice:null, lastTax:null, firstRefuseGen:null, raidPenalty:0,
       grid: Array.from({length:N}, () => Array(N).fill(null)),
-      player:{ gx:9, gy:10, hp:LORD_HP, rx:9*TS, ry:10*TS, flash:0 },
+      player:{ gx:9, gy:11, hp:LORD_HP, rx:9*TS, ry:11*TS, flash:0 },
       soldiers:[], enemies:[], departing:[],
       carts:[], amphorae:[], arrows:[], floaters:[], smokes:[],
       buildMode:'garum', speed:1,
       waveTicks:0, tickAcc:0, moveAcc:MOVE_MS, fortCd:0, lordCd:0,
       yr:null, lastYear:null, history:[],
       stats:{ maxGold:120, maxGoldGen:1, vatsBuilt:0, vatsCleared:0, farmsBuilt:0, wallsBuilt:0,
-              soldiersHired:0, carts:0, cartsRaided:0, lastCartGen:0, taxPaid:0, gensPaid:0,
+              soldiersHired:0, carts:0, cartsRaided:0, lastCartGen:0, taxPaid:0, taxPaidFood:0, gensPaid:0,
               patrols:0, garumGold:0, famines:0, vatsAbandoned:0 },
       started:false, over:false, paused:false, outcome:null, nextId:1,
     };
@@ -808,7 +800,10 @@
   function tradeHealth(){ return Math.max(0, TRADE[genIdx()] - (G.raidPenalty || 0)); }
   function garumPrice(){ return GARUM_P[genIdx()]; }
   function inflation(){ return INFL[genIdx()]; }
-  function taxDue(){ return TAX[genIdx()]; }
+  function taxGold(){ return TAX_GOLD[genIdx()]; }
+  function taxFood(){ return TAX_FOOD[genIdx()]; }
+  function taxText(){ return taxFood() > 0 ? `${taxFood()} Fd` : `${taxGold()}g`; }
+  function canPayTax(){ return G.gold >= taxGold() && G.food >= taxFood(); }
   function patrolCap(gen){ return PATROLS[clamp(gen == null ? G.gen : gen, 1, LAST_GEN + 1)] || 0; }
   function invaderCount(){ return INVADERS[genIdx()]; }
   function goldCost(type){ return Math.round(BASE_GOLD[type] * inflation()); }
@@ -949,7 +944,7 @@
   function placeBuilding(type, gx, gy){ G.grid[gy][gx] = { type, hp:BUILDING_HP[type], maxHp:BUILDING_HP[type], flash:0 }; }
   function setupMap(){
     G.grid[FORT.gy][FORT.gx] = { type:'fort', hp:999, maxHp:999 };
-    placeBuilding('garum', 12, 10);
+    placeBuilding('garum', 12, 13);
     placeBuilding('farm', 8, 10);
     const s0 = mkUnit('yours', 10, 9);
     s0.post = { gx:10, gy:9 };
@@ -966,14 +961,14 @@
     fitZoom();
     setMode('garum');
     log('You are the Governor. The fort guards the heart of your province.', 'blue');
-    log('Merchant carts buy garum along the Roman road. Rome’s legions keep that road safe — as long as you pay.', 'blue');
+    log('Merchant carts come down the Roman road to buy garum. Rome’s legions keep the roads safe.', 'blue');
     logEra();
     showGenCard();
     updateUI();
   }
   function logEra(){
     const e = era();
-    log(`${e.year} AD — ${e.title}. ${e.effect}`, 'era');
+    log(`${e.year} AD — ${e.title}.`, 'era');
   }
 
   // ---------- Generation card ----------
@@ -1005,29 +1000,9 @@
     UI.gcYear.textContent = `Generation ${G.gen} of ${LAST_GEN} · ${e.year} AD`;
     UI.gcTitle.textContent = e.title;
     UI.gcText.textContent = e.text;
-    UI.gcEffect.textContent = e.effect;
-    const tip = G.gen === 1
-      ? 'First steps: build a few Garum Vats (best right by the road), choose Pay Tax, then press START WAVE.'
-      : stewardTip();
-    UI.gcFirst.style.display = tip ? '' : 'none';
-    UI.gcFirst.textContent = tip ? (G.gen === 1 ? tip : 'Your steward: “' + tip + '”') : '';
     UI.genCard.classList.remove('hidden');
     clearTimeout(genCardTimer);
-    genCardTimer = setTimeout(hideGenCard, G.gen === 1 ? 16000 : 11000);
-  }
-  // One short piece of advice that spells out cause and effect for the current situation
-  function stewardTip(){
-    const L = G.lastYear;
-    if(!L) return null;
-    const unsold = L.vats - L.sold;
-    const vats = countType('garum');
-    if(L.famine) return 'Your people went hungry. Farms keep feeding you even when no ships or merchants come.';
-    if(importCost() == null && foodNet() < 0) return 'No grain ships will ever come again. Only your own fields can feed your people now.';
-    if(G.gold < taxDue() && romanCount() > 0) return `We can’t afford Rome’s ${taxDue()}g tax. Sell food to raise gold — or refuse, and Rome’s soldiers here will loot us.`;
-    if(unsold >= 2 && vats > 0) return `Merchants left ${unsold} vats’ garum unsold, but those workers still eat. Tearing a vat down (Clear) gives timber for 2 walls.`;
-    if(G.gen >= 9 && countType('wall') < 6) return 'Invaders now come from every side. Walls and soldiers around your farms will keep your food safe.';
-    if(L.raided) return 'Raiders are attacking merchants on the road. Fewer will come — can you still count on trade?';
-    return null;
+    genCardTimer = setTimeout(hideGenCard, 11000);
   }
   function hideGenCard(){ UI.genCard.classList.add('hidden'); clearTimeout(genCardTimer); }
   UI.genCard.addEventListener('click', hideGenCard);
@@ -1071,15 +1046,17 @@
     const g = goldCost(type), f = FOOD_COST[type];
     const goldOk = G.gold >= g;
     const foodOk = f != null && G.food >= f;
-    // Unless you plan to refuse, keep enough gold for Rome's tax when food can pay instead
-    const reserve = G.taxChoice === 'refuse' ? 0 : taxDue();
-    if(goldOk && (G.gold - g >= reserve || !foodOk)){ G.gold -= g; floatGold(-g); return { paid:'gold', amount:g }; }
+    // Unless you plan to refuse, keep what Rome's tax needs when the other currency can pay instead
+    const keepG = G.taxChoice === 'refuse' ? 0 : taxGold();
+    const keepF = G.taxChoice === 'refuse' ? 0 : taxFood();
+    const foodFine = foodOk && G.food - f >= keepF;
+    if(goldOk && (G.gold - g >= keepG || !foodFine)){ G.gold -= g; floatGold(-g); return { paid:'gold', amount:g, kept: keepF > 0 && foodOk && !foodFine }; }
     if(foodOk){ G.food -= f; floatFood(-f); return { paid:'food', amount:f, kept: goldOk }; }
     return null;
   }
   function paidText(p){
     if(p.paid === 'timber') return 'salvaged timber';
-    if(p.paid === 'gold') return `−${p.amount}g`;
+    if(p.paid === 'gold') return `−${p.amount}g${p.kept ? ', food kept for the tax' : ''}`;
     return `−${p.amount} Food${p.kept ? ', gold kept for the tax' : ''}`;
   }
   function handleTileClick(gx, gy){
@@ -1167,26 +1144,22 @@
   }
   function chooseTax(choice){
     if(!G.started || G.over || G.phase !== 'build') return;
-    const due = taxDue();
     if(choice === 'pay'){
-      if(G.gold < due){
+      if(!canPayTax()){
         G.taxChoice = null;
-        popup(`Need ${due}g for the tax`, 'bad');
-        log(`Rome demands ${due}g. You don’t have enough gold.`, 'bad');
+        popup(`Need ${taxText()} for the tax`, 'bad');
+        log(`Rome demands ${taxText()}. You don’t have enough.`, 'bad');
         updateUI();
         return;
       }
       G.taxChoice = 'pay';
       const cap = patrolCap();
       log(cap > 0
-        ? `You will pay ${due}g. Rome promises to keep ${plural(cap, 'patrol')} in your province.`
-        : `You will pay ${due}g — but Rome has no soldiers left to send.`, cap > 0 ? 'good' : 'warn');
+        ? `You will pay ${taxText()}. Rome promises ${plural(cap, 'patrol')}.`
+        : `You will pay ${taxText()}. Rome has no soldiers to send.`, 'good');
     } else {
       G.taxChoice = 'refuse';
-      const r = romanCount();
-      log(r > 0
-        ? `You will refuse. The ${plural(r, 'Roman soldier')} here will turn against you and loot your estate!`
-        : 'You will refuse Rome’s tax and keep your gold.', 'warn');
+      log('You will refuse to pay Rome.', 'warn');
     }
     updateUI();
   }
@@ -1199,19 +1172,21 @@
       [UI.btnPay, UI.btnRefuse].forEach(b => { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); });
       return;
     }
-    const due = taxDue();
+    const tg = taxGold(), tf = taxFood(), tText = taxText();
     if(G.taxChoice === 'pay'){
-      if(G.gold < due){ G.taxChoice = null; popup(`Need ${due}g for the tax`, 'bad'); updateUI(); return; }
-      G.gold -= due; floatGold(-due);
-      G.stats.taxPaid += due; G.stats.gensPaid++;
-      log(`Paid ${due}g in tax to Rome.`, 'warn');
+      if(!canPayTax()){ G.taxChoice = null; popup(`Need ${tText} for the tax`, 'bad'); updateUI(); return; }
+      G.gold -= tg; G.food -= tf;
+      if(tg) floatGold(-tg);
+      if(tf) floatFood(-tf);
+      G.stats.taxPaid += tg; G.stats.taxPaidFood += tf; G.stats.gensPaid++;
+      log(`Paid ${tText} in tax to Rome.`, 'warn');
     }
     hideGenCard();
     G.phase = 'wave';
     G.lastTax = G.taxChoice;
     G.yr = { garumGold:0, sold:0, vats:countType('garum'), planned:0, carts:0, raided:0, lost:0,
              invaders:0, romansSent:0, turned:0, plunderGold:0, plunderFood:0,
-             tax:G.taxChoice, taxAmount:G.taxChoice === 'pay' ? due : 0 };
+             tax:G.taxChoice, taxAmount:G.taxChoice === 'pay' ? tText : '' };
     if(G.taxChoice === 'refuse'){
       if(G.firstRefuseGen == null) G.firstRefuseGen = G.gen;
       turnRomans();
@@ -1242,7 +1217,7 @@
     const cap = patrolCap();
     const have = romanCount();
     const need = Math.max(0, cap - have);
-    if(cap <= 0){ log('Rome took your gold — and sent no one. It has no soldiers left to send.', 'bad'); return; }
+    if(cap <= 0){ log('Rome took your tax — and sent no one. It has no soldiers left to send.', 'bad'); return; }
     if(need === 0){ log(`${plural(have, 'Roman patrol')} still guard your province.`, 'blue'); return; }
     let sent = 0;
     for(let i=0;i<need;i++){
@@ -1893,15 +1868,18 @@
       lead = 'Gold is worthless when no one will sell you food. When the merchants stopped coming, your people had nothing to eat.';
     } else {
       title = 'Your Estate Has Fallen';
-      lead = 'Invaders overran your estate. With trade gone and Rome too weak to protect you, gold alone could not keep you safe.';
+      lead = lastGen <= 5
+        ? 'Invaders cut down your governor while Rome still ruled the land.'
+        : 'Invaders overran your estate. With trade gone and Rome too weak to protect you, gold alone could not keep you safe.';
     }
     $('endTitle').textContent = title;
     $('endLead').textContent = lead;
     const list = $('endStats');
     list.innerHTML = '';
     li(list, '\u{1FA99}', `Most gold you ever had: <b>${st.maxGold}</b> (Generation ${st.maxGoldGen}, ${yearOf(st.maxGoldGen)} AD).`);
-    if(G.firstRefuseGen) li(list, '\u{1F3DB}️', `You first refused Rome’s tax in <b>Generation ${G.firstRefuseGen}</b> (${yearOf(G.firstRefuseGen)} AD). You paid ${st.taxPaid}g in taxes in all.`);
-    else li(list, '\u{1F3DB}️', `You paid Rome’s tax every generation: <b>${st.taxPaid}g</b> in all, for ${plural(st.patrols, 'Roman patrol')}.`);
+    const paidAll = [st.taxPaid ? st.taxPaid + 'g' : '', st.taxPaidFood ? st.taxPaidFood + ' food' : ''].filter(Boolean).join(' and ') || 'nothing';
+    if(G.firstRefuseGen) li(list, '\u{1F3DB}️', `You first refused Rome’s tax in <b>Generation ${G.firstRefuseGen}</b> (${yearOf(G.firstRefuseGen)} AD). In all you paid Rome ${paidAll}.`);
+    else li(list, '\u{1F3DB}️', `You paid Rome’s tax every generation: <b>${paidAll}</b> in all, for ${plural(st.patrols, 'Roman patrol')}.`);
     if(st.carts > 0){
       li(list, '\u{1F6D2}', `<b>${plural(st.carts, 'merchant cart')}</b> came to buy your garum${st.cartsRaided ? `; invaders raided ${st.cartsRaided}` : ''}. The last one came in ${yearOf(st.lastCartGen)} AD.`);
     } else li(list, '\u{1F6D2}', 'No merchant cart ever came for your garum.');
@@ -1922,7 +1900,7 @@
     const tbl = $('ybyTable');
     let rows = '<tr><th>Gen</th><th>Year</th><th>Trade</th><th>Garum gold</th><th>Farm food</th><th>Food eaten</th><th>Tax</th></tr>';
     for(const h of G.history){
-      rows += `<tr><td>${h.gen}</td><td>${h.year} AD</td><td>${h.th}%</td><td>${h.garumGold}</td><td>${h.harvest}</td><td>${h.eaten}${h.famine ? ' ⚠️' : ''}</td><td>${h.tax === 'pay' ? 'Paid ' + h.taxAmount + 'g' : 'Refused'}</td></tr>`;
+      rows += `<tr><td>${h.gen}</td><td>${h.year} AD</td><td>${h.th}%</td><td>${h.garumGold}</td><td>${h.harvest}</td><td>${h.eaten}${h.famine ? ' ⚠️' : ''}</td><td>${h.tax === 'pay' ? 'Paid ' + h.taxAmount : 'Refused'}</td></tr>`;
     }
     tbl.innerHTML = rows;
     UI.endOverlay.classList.remove('hidden');
@@ -1933,7 +1911,7 @@
   function setD(el, text, cls){ el.textContent = text; el.className = 'd' + (cls ? ' ' + cls : ''); }
   function updateUI(){
     if(!G) return;
-    const th = tradeHealth(), price = garumPrice(), due = taxDue(), cap = patrolCap();
+    const th = tradeHealth(), price = garumPrice(), due = taxText(), cap = patrolCap();
     UI.food.textContent = Math.floor(G.food);
     const net = foodNet();
     setD(UI.foodD, `${net >= 0 ? '+' : '−'}${Math.abs(net)}/gen`, net >= 0 ? 'good' : 'bad');
@@ -1950,7 +1928,7 @@
     else if(G.raidPenalty) setD(UI.healthD, `−${G.raidPenalty}% after raids`, 'bad');
     else if(vats > 0){ const p = merchantPlan(); setD(UI.healthD, `${p.served.length}/${vats} vats will sell`, p.served.length < vats ? 'warn' : 'good'); }
     else setD(UI.healthD, th > 0 ? 'merchants travel' : 'roads empty', th > 0 ? '' : 'bad');
-    UI.tax.textContent = `${due}g`;
+    UI.tax.textContent = due;
     UI.tax.style.color = G.taxChoice === 'pay' ? 'var(--green)' : (G.taxChoice === 'refuse' ? 'var(--red)' : '#fff');
     if(G.phase === 'wave' && G.yr) setD(UI.taxD, G.yr.tax === 'pay' ? 'paid' : 'refused', G.yr.tax === 'pay' ? 'good' : 'bad');
     else setD(UI.taxD, cap > 0 ? `→ ${plural(cap, 'patrol')}` : '→ no one', cap > 2 ? '' : (cap > 0 ? 'warn' : 'bad'));
@@ -1974,9 +1952,8 @@
     UI.bSell.disabled = !building || sr <= 0;
 
     // Tax and wave buttons
-    UI.subPay.textContent = cap > 0 ? `${due}g → ${plural(cap, 'patrol')}` : `${due}g → no one`;
-    const r = romanCount();
-    UI.subRefuse.textContent = r > 0 ? (r === 1 ? '1 Roman loots you' : `${r} Romans loot you`) : 'keep your gold';
+    UI.subPay.textContent = cap > 0 ? `${due} → ${plural(cap, 'patrol')}` : `${due} → no one`;
+    UI.subRefuse.textContent = 'pay nothing';
     UI.btnPay.classList.toggle('selected-pay', G.taxChoice === 'pay');
     UI.btnRefuse.classList.toggle('selected-refuse', G.taxChoice === 'refuse');
     UI.btnPay.disabled = !building;
@@ -2396,8 +2373,8 @@
   function drawThreats(now){
     const a = 0.35 + 0.3 * Math.sin(now / 260);
     CTX.fillStyle = `rgba(248,113,113,${a})`;
-    const marks = [3.5, 10, 16.5];
     for(const side of invaderSides()){
+      const marks = (side === 'W' || side === 'E') ? [4.5, 9.5, ROAD_Y + 0.5] : [3.5, 10, 16.5];
       for(const m of marks){
         const c = m * TS;
         CTX.beginPath();
@@ -2596,7 +2573,7 @@
       info: () => ({ gen:G.gen, phase:G.phase, gold:G.gold, food:G.food, timber:G.timber, over:G.over, outcome:G.outcome,
         vats:countType('garum'), farms:countType('farm'), walls:countType('wall'), ruins:countType('ruin'),
         mine:myCount(), romans:romanCount(), enemies:G.enemies.length, lordHp:G.player.hp,
-        th:tradeHealth(), price:garumPrice(), tax:taxDue(), patrols:patrolCap(), invaders:invaderCount(),
+        th:tradeHealth(), price:garumPrice(), tax:taxGold(), taxFood:taxFood(), canPay:canPayTax(), patrols:patrolCap(), invaders:invaderCount(),
         importCost:importCost(), foodNet:foodNet(), plan:merchantPlan().served.length,
         costs:{ garum:goldCost('garum'), farm:goldCost('farm'), soldier:goldCost('soldier'), wall:goldCost('wall') } }),
     };
